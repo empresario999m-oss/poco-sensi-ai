@@ -9,42 +9,20 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#09090d;color:#f5f5f7;
- font-family:Arial,sans-serif;
- min-height:100vh;
-}
+body{background:#09090d;color:#f5f5f7;font-family:Arial,sans-serif;min-height:100vh}
 button,input,select{font:inherit}
 button{cursor:pointer}
 .app{max-width:480px;margin:auto;padding:18px 16px 90px}
 .hidden{display:none!important}
-header{
- display:flex;align-items:center;
- justify-content:space-between;margin:8px 0 26px
-}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 26px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{
- width:43px;height:43px;border-radius:13px;
- background:linear-gradient(135deg,#ed2445,#7625b9);
- display:grid;place-items:center;font-size:23px;font-weight:900
-}
+.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ed2445,#7625b9);display:grid;place-items:center;font-size:23px;font-weight:900}
 .brand h2{font-size:18px}
 .brand h2 span{color:#f23b58}
 .brand small{display:block;color:#888;font-size:9px;margin-top:4px}
-.status{
- color:#bd91ff;border:1px solid #51346d;
- background:#1b1424;border-radius:20px;
- padding:7px 10px;font-size:10px
-}
-.card{
- background:#17171d;border:1px solid #303039;
- border-radius:17px;padding:17px;margin-bottom:14px
-}
-.hero{
- background:linear-gradient(135deg,#28131e,#1b1528,#111115);
- border:1px solid #543044;padding:23px;
- border-radius:20px;margin-bottom:23px
-}
+.status{color:#bd91ff;border:1px solid #51346d;background:#1b1424;border-radius:20px;padding:7px 10px;font-size:10px}
+.card{background:#17171d;border:1px solid #303039;border-radius:17px;padding:17px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#28131e,#1b1528,#111115);border:1px solid #543044;padding:23px;border-radius:20px;margin-bottom:23px}
 .eyebrow{color:#f05a75;font-size:10px;letter-spacing:2px;font-weight:bold}
 .hero h1{font-size:27px;line-height:1.2;margin:12px 0}
 .hero p{font-size:12px;line-height:1.6;color:#aaa}
@@ -54,72 +32,32 @@ header{
 .sub{color:#999;font-size:11px;line-height:1.5;margin-top:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.option{
- padding:15px 8px;border-radius:12px;
- border:1px solid #393942;background:#202027;
- color:#ddd;font-size:12px;font-weight:bold
-}
-.option.active{
- border-color:#ef3655;background:#30131e;color:#ff7189
-}
+.option{padding:15px 8px;border-radius:12px;border:1px solid #393942;background:#202027;color:#ddd;font-size:12px;font-weight:bold}
+.option.active{border-color:#ef3655;background:#30131e;color:#ff7189}
 .option.purple.active{border-color:#a16aff;background:#251832;color:#c7a5ff}
 .field{margin:16px 0}
-.field label{
- display:flex;justify-content:space-between;
- color:#ccc;font-size:12px;margin-bottom:10px
-}
+.field label{display:flex;justify-content:space-between;color:#ccc;font-size:12px;margin-bottom:10px}
 .field output{color:#c39aff;font-weight:bold}
 input[type=range]{width:100%;accent-color:#f13a59}
-input[type=text],input[type=email],input[type=password],select,textarea{
- width:100%;padding:14px;border-radius:11px;
- border:1px solid #393943;background:#202027;
- color:white;outline:none
-}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:14px;border-radius:11px;border:1px solid #393943;background:#202027;color:white;outline:none}
 textarea{resize:vertical;min-height:85px}
-.primary,.secondary,.danger{
- width:100%;padding:16px;border-radius:12px;
- border:0;font-weight:bold;margin-top:12px
-}
+.primary,.secondary,.danger{width:100%;padding:16px;border-radius:12px;border:0;font-weight:bold;margin-top:12px}
 .primary{color:white;background:linear-gradient(100deg,#d7193e,#8b2bc2)}
 .secondary{color:#d2b5ff;background:#261b34;border:1px solid #754ba0}
 .danger{color:#ff8290;background:#32131c;border:1px solid #7b293c}
-.resultrow{
- display:flex;justify-content:space-between;
- padding:13px 0;border-bottom:1px solid #303039;
- color:#ccc;font-size:13px
-}
+.resultrow{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #303039;color:#ccc;font-size:13px}
 .resultrow strong{color:#ff607b}
-.nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#111116;border-top:1px solid #303039;
- display:flex;justify-content:space-around;
- padding:12px 3px max(12px,env(safe-area-inset-bottom));
- z-index:5
-}
-.nav button{
- border:0;background:none;color:#888;
- font-size:9px;display:flex;align-items:center;
- flex-direction:column;gap:5px
-}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111116;border-top:1px solid #303039;display:flex;justify-content:space-around;padding:12px 3px max(12px,env(safe-area-inset-bottom));z-index:5}
+.nav button{border:0;background:none;color:#888;font-size:9px;display:flex;align-items:center;flex-direction:column;gap:5px}
 .nav button span{font-size:19px}
 .nav button.active{color:#ff526f}
-.badge{
- display:inline-block;padding:6px 9px;
- background:#2c1736;color:#c9a5ff;
- border-radius:20px;font-size:10px
-}
+.badge{display:inline-block;padding:6px 9px;background:#2c1736;color:#c9a5ff;border-radius:20px;font-size:10px}
 .historyitem{background:#202027;border:1px solid #393943;border-radius:13px;padding:14px;margin-top:11px}
 .historyitem p{font-size:11px;color:#999;margin-top:7px}
 .rating{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-.rating button{
- border:1px solid #444;background:#292930;
- color:#ddd;padding:9px;border-radius:9px;font-size:11px
-}
+.rating button{border:1px solid #444;background:#292930;color:#ddd;padding:9px;border-radius:9px;font-size:11px}
 .rating button.selected{border-color:#a16aff;color:#d1b4ff;background:#291c39}
-.login{
- min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:22px
-}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
 .loginbox{width:100%;max-width:390px}
 .loginlogo{text-align:center;margin-bottom:30px}
 .loginlogo .logo{margin:0 auto 14px;width:62px;height:62px;font-size:30px}
@@ -135,47 +73,40 @@ textarea{resize:vertical;min-height:85px}
 
 <body>
 
-<!-- LOGIN -->
 <section id="login" class="login">
  <div class="loginbox">
   <div class="loginlogo">
    <div class="logo">P</div>
-   <h1>POCO <span style="color:#f23b58">SENSI AI</span></h1>
+   <h1>POCO <span>SENSI AI</span></h1>
    <p>ACESSO INDIVIDUAL • GAMING EXPERIENCE</p>
   </div>
   <div class="card">
    <h2 style="margin-bottom:7px">Bem-vindo de volta</h2>
    <p class="sub">Entre na sua conta para acessar suas configurações.</p>
    <div class="field">
-    <label>E-MAIL OU USUÁRIO</label>
-    <input type="text" placeholder="Seu usuário ou e-mail">
+    <label>E-MAIL</label>
+    <input id="email" type="email" placeholder="Seu e-mail">
    </div>
    <div class="field">
     <label>SENHA</label>
-    <input type="password" placeholder="Sua senha individual">
+    <input id="password" type="password" placeholder="Sua senha">
    </div>
-   <button class="primary" onclick="alert('O sistema de autenticação será conectado ao servidor na próxima etapa.')">ENTRAR</button>
-   <button class="secondary" onclick="alert('O cadastro individual será implementado com autenticação segura.')">CRIAR MINHA CONTA</button>
-   <p class="note">A autenticação ainda será conectada a um servidor seguro. Esta tela é a estrutura inicial e não valida senhas ainda.</p>
+   <button class="primary" onclick="loginUser()">ENTRAR</button>
+   <button class="secondary" onclick="registerUser()">CRIAR MINHA CONTA</button>
+   <p id="authMessage" class="note">Sua conta será protegida pelo Supabase Auth.</p>
   </div>
  </div>
 </section>
 
-<!-- APLICATIVO -->
 <div id="application" class="app hidden">
-
 <header>
  <div class="brand">
   <div class="logo">P</div>
-  <div>
-   <h2>POCO <span>SENSI AI</span></h2>
-   <small>ADVANCED SENSITIVITY GENERATOR</small>
-  </div>
+  <div><h2>POCO <span>SENSI AI</span></h2><small>ADVANCED SENSITIVITY GENERATOR</small></div>
  </div>
  <div class="status">● AI SYSTEM</div>
 </header>
 
-<!-- INÍCIO -->
 <section id="home" class="page active">
  <div class="hero">
   <div class="eyebrow">GAMING EXPERIENCE</div>
@@ -199,57 +130,29 @@ textarea{resize:vertical;min-height:85px}
  </div>
 </section>
 
-<!-- GERADOR -->
 <section id="generator" class="page">
  <h2 class="titleline">Gerador inteligente</h2>
  <p class="sub">Configure seu estilo e crie uma nova sensibilidade.</p>
-
  <h3 class="section">01 — SELECIONE O JOGO</h3>
  <div class="grid2">
   <button class="option active" data-group="game">FREE FIRE</button>
   <button class="option" data-group="game">FREE FIRE MAX</button>
  </div>
-
  <h3 class="section">02 — ESTILO DE JOGO</h3>
  <div class="grid3">
   <button class="option active" data-group="style">🔥 CAPA</button>
   <button class="option purple" data-group="style">🎯 PRECISÃO</button>
   <button class="option" data-group="style">⚡ RUSH</button>
  </div>
-
  <h3 class="section">03 — SEU DISPOSITIVO</h3>
  <div class="card">
-  <div class="field">
-   <label>Modelo do aparelho</label>
-   <input id="device" value="POCO X7 PRO">
-  </div>
-  <div class="field">
-   <label>Quantidade de dedos</label>
-   <select id="fingers">
-    <option>2 dedos</option><option selected>3 dedos</option>
-    <option>4 dedos</option>
-   </select>
-  </div>
-  <div class="field">
-   <label>Intensidade da sensibilidade <output id="intensityOut">75</output></label>
-   <input id="intensity" type="range" min="1" max="100" value="75">
-  </div>
-  <div class="field">
-   <label>Controle da mira <output id="controlOut">70</output></label>
-   <input id="control" type="range" min="1" max="100" value="70">
-  </div>
-  <div class="field">
-   <label>Velocidade de puxada <output id="dragOut">70</output></label>
-   <input id="drag" type="range" min="1" max="100" value="70">
-  </div>
-  <div class="field">
-   <label>DPI <output id="dpiOut">469</output></label>
-   <input id="dpi" type="range" min="320" max="700" value="469">
-  </div>
-  <div class="field">
-   <label>Botão de tiro <output id="buttonOut">51%</output></label>
-   <input id="buttonSize" type="range" min="30" max="100" value="51">
-  </div>
+  <div class="field"><label>Modelo do aparelho</label><input id="device" value="POCO X7 PRO"></div>
+  <div class="field"><label>Quantidade de dedos</label><select id="fingers"><option>2 dedos</option><option selected>3 dedos</option><option>4 dedos</option></select></div>
+  <div class="field"><label>Intensidade da sensibilidade <output id="intensityOut">75</output></label><input id="intensity" type="range" min="1" max="100" value="75"></div>
+  <div class="field"><label>Controle da mira <output id="controlOut">70</output></label><input id="control" type="range" min="1" max="100" value="70"></div>
+  <div class="field"><label>Velocidade de puxada <output id="dragOut">70</output></label><input id="drag" type="range" min="1" max="100" value="70"></div>
+  <div class="field"><label>DPI <output id="dpiOut">469</output></label><input id="dpi" type="range" min="320" max="700" value="469"></div>
+  <div class="field"><label>Botão de tiro <output id="buttonOut">51%</output></label><input id="buttonSize" type="range" min="30" max="100" value="51"></div>
  </div>
  <button class="primary" onclick="generate()">✦ GERAR SENSIBILIDADE</button>
  <div id="generated" class="card hidden">
@@ -260,7 +163,6 @@ textarea{resize:vertical;min-height:85px}
  </div>
 </section>
 
-<!-- LABORATÓRIO -->
 <section id="lab" class="page">
  <h2 class="titleline">AI SENSI TEST</h2>
  <p class="sub">Conte como sua mira se comportou no treinamento.</p>
@@ -282,16 +184,12 @@ textarea{resize:vertical;min-height:85px}
  </div>
 </section>
 
-<!-- HISTÓRICO -->
 <section id="history" class="page">
  <h2 class="titleline">Meu histórico</h2>
  <p class="sub">Suas configurações geradas e avaliações.</p>
- <div id="historyList">
-  <div class="card"><p class="sub">Suas gerações aparecerão aqui depois de salvar a primeira sensibilidade.</p></div>
- </div>
+ <div id="historyList"><div class="card"><p class="sub">Suas gerações aparecerão aqui depois de salvar a primeira sensibilidade.</p></div></div>
 </section>
 
-<!-- PREMIUM -->
 <section id="premium" class="page">
  <div class="hero">
   <div class="eyebrow">EXPERIÊNCIA AVANÇADA</div>
@@ -305,10 +203,9 @@ textarea{resize:vertical;min-height:85px}
   <div class="resultrow">Análise avançada <strong>PREMIUM</strong></div>
   <div class="resultrow">Perfis ilimitados <strong>PREMIUM</strong></div>
   <div class="resultrow">Exportação de configurações <strong>PREMIUM</strong></div>
-  <p class="note">Os recursos premium serão implementados e conectados posteriormente.</p>
+  <p class="note">Os recursos premium serão implementados posteriormente.</p>
  </div>
 </section>
-
 </div>
 
 <nav id="navigation" class="nav hidden">
@@ -319,17 +216,93 @@ textarea{resize:vertical;min-height:85px}
  <button data-page="premium" onclick="showPage('premium')"><span>♛</span>PREMIUM</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://dyagsmiacjyvzymwbukr.supabase.co";
+const SUPABASE_KEY="sb_publishable_XSqS_T1Rekqm-NLeHeIksA_ADE_AEy2";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentConfig=null;
 let historyItems=[];
-let currentFeedback="";
+
+const STORAGE_KEY="pocoSensiAI_history_v1";
+
+function loadHistory(){
+ try{
+  const saved=localStorage.getItem(STORAGE_KEY);
+  historyItems=saved?JSON.parse(saved):[];
+  if(!Array.isArray(historyItems))historyItems=[];
+ }catch(error){
+  historyItems=[];
+ }
+}
+
+function saveHistory(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(historyItems));
+ }catch(error){
+  console.error("Erro ao salvar histórico:",error);
+ }
+}
+
+loadHistory();
+
+function showApplication(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("application").classList.remove("hidden");
+ document.getElementById("navigation").classList.remove("hidden");
+ showPage("home");
+}
+
+function showLogin(){
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("application").classList.add("hidden");
+ document.getElementById("navigation").classList.add("hidden");
+}
+
+async function loginUser(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("authMessage");
+ if(!email||!password){message.textContent="Informe seu e-mail e sua senha.";return;}
+ message.textContent="Verificando seus dados...";
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){message.textContent="Não foi possível entrar: "+error.message;return;}
+ showApplication();
+}
+
+async function registerUser(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("authMessage");
+ if(!email||!password){message.textContent="Informe seu e-mail e crie uma senha.";return;}
+ if(password.length<8){message.textContent="A senha precisa ter pelo menos 8 caracteres.";return;}
+ message.textContent="Criando sua conta...";
+ const {data,error}=await supabaseClient.auth.signUp({email,password});
+ if(error){message.textContent="Não foi possível cadastrar: "+error.message;return;}
+ if(data.session){showApplication();}
+ else{message.textContent="Cadastro iniciado! Confira seu e-mail para confirmar a conta antes de entrar.";}
+}
+
+async function logoutUser(){
+ await supabaseClient.auth.signOut();
+ showLogin();
+}
+
+supabaseClient.auth.getSession().then(({data,error})=>{
+ if(!error&&data.session)showApplication();
+ else showLogin();
+});
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(session)showApplication();
+ else if(event==="SIGNED_OUT")showLogin();
+});
 
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById(id).classList.add("active");
- document.querySelectorAll("[data-page]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===id);
- });
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  window.scrollTo(0,0);
 }
 
@@ -362,12 +335,8 @@ function generate(){
  style.includes("PRECISÃO")?[165,155,145,130,85,65]:
  [195,190,185,175,115,85];
  const names=["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"];
- const values=base.map((v,i)=>Math.max(0,Math.min(200,Math.round(v+(intensity-50)*.35+(control-50)*.25+(i===5?(drag-50)*.2:0))));
- currentConfig={
-  game,style,device:document.getElementById("device").value,
-  fingers:document.getElementById("fingers").value,
-  dpi,button,values,names,date:new Date().toLocaleString("pt-BR")
- };
+ const values=base.map((v,i)=>Math.max(0,Math.min(200,Math.round(v+(intensity-50)*.35+(control-50)*.25+(i===5?(drag-50)*.2:0)))));
+ currentConfig={game,style,device:document.getElementById("device").value,fingers:document.getElementById("fingers").value,dpi,button,values,names,date:new Date().toLocaleString("pt-BR")};
  const area=document.getElementById("generatedValues");
  area.innerHTML="";
  names.forEach((name,i)=>{
@@ -382,11 +351,18 @@ function generate(){
 
 function saveGeneration(){
  if(!currentConfig)return alert("Gere uma sensibilidade primeiro.");
- currentConfig.id=Date.now();
- currentConfig.rating="";
- historyItems.unshift({...currentConfig});
+
+ const item={
+  ...currentConfig,
+  id:Date.now(),
+  rating:""
+ };
+
+ historyItems.unshift(item);
+ saveHistory();
  renderHistory();
- alert("Configuração adicionada ao histórico desta sessão.");
+
+ alert("Configuração salva permanentemente no histórico!");
 }
 
 function copyGeneration(){
@@ -394,51 +370,34 @@ function copyGeneration(){
  const text="POCO SENSI AI\n"+currentConfig.game+"\n"+
  currentConfig.names.map((n,i)=>n+": "+currentConfig.values[i]).join("\n")+
  "\nDPI: "+currentConfig.dpi+"\nBotão: "+currentConfig.button+"%";
- navigator.clipboard?.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
+ }else{alert("A cópia não está disponível neste navegador.");}
 }
 
 function renderHistory(){
  const list=document.getElementById("historyList");
  list.innerHTML="";
- if(!historyItems.length){
-  list.textContent="Nenhuma configuração salva.";
-  return;
- }
+ if(!historyItems.length){list.textContent="Nenhuma configuração salva.";return;}
  historyItems.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="historyitem";
-  const title=document.createElement("strong");
-  title.textContent="Sensibilidade #"+item.id.toString().slice(-5);
-  const info=document.createElement("p");
-  info.textContent=item.game+" • "+item.device+" • "+item.date;
-  const values=document.createElement("p");
-  values.textContent="Geral "+item.values[0]+" • Red Dot "+item.values[1]+" • 2x "+item.values[2];
-  const rating=document.createElement("div");
-  rating.className="rating";
+  const card=document.createElement("div");card.className="historyitem";
+  const title=document.createElement("strong");title.textContent="Sensibilidade #"+item.id.toString().slice(-5);
+  const info=document.createElement("p");info.textContent=item.game+" • "+item.device+" • "+item.date;
+  const values=document.createElement("p");values.textContent="Geral "+item.values[0]+" • Red Dot "+item.values[1]+" • 2x "+item.values[2];
+  const rating=document.createElement("div");rating.className="rating";
   ["ÓTIMA","BOA","RUIM"].forEach(label=>{
-   const b=document.createElement("button");
-   b.textContent=label;
+   const b=document.createElement("button");b.textContent=label;
    b.classList.toggle("selected",item.rating===label);
-   b.onclick=()=>rateItem(item.id,label);
-   rating.append(b);
+   b.onclick=()=>rateItem(item.id,label);rating.append(b);
   });
   card.append(title,info,values,rating);
   if(item.rating==="RUIM"){
-   const del=document.createElement("button");
-   del.className="danger";
-   del.textContent="EXCLUIR DO HISTÓRICO";
-   del.onclick=()=>deleteItem(item.id);
-   card.append(del);
+   const del=document.createElement("button");del.className="danger";del.textContent="EXCLUIR DO HISTÓRICO";
+   del.onclick=()=>deleteItem(item.id);card.append(del);
   }
   if(item.rating==="ÓTIMA"){
-   const use=document.createElement("button");
-   use.className="secondary";
-   use.textContent="USAR NOVAMENTE";
-   use.onclick=()=>{
-    currentConfig={...item};
-    showPage("generator");
-    alert("Configuração selecionada. Você pode gerar uma nova versão a partir dela.");
-   };
+   const use=document.createElement("button");use.className="secondary";use.textContent="USAR NOVAMENTE";
+   use.onclick=()=>{currentConfig={...item};showPage("generator");alert("Configuração selecionada.");};
    card.append(use);
   }
   list.append(card);
@@ -448,13 +407,12 @@ function renderHistory(){
 function rateItem(id,rating){
  const item=historyItems.find(x=>x.id===id);
  if(!item)return;
+
  item.rating=rating;
+ saveHistory();
  renderHistory();
 }
-function deleteItem(id){
- historyItems=historyItems.filter(x=>x.id!==id);
- renderHistory();
-}
+
 function analyze(){
  const selected=document.querySelector('input[name="feedback"]:checked');
  if(!selected)return alert("Selecione o resultado do seu teste.");
@@ -467,21 +425,13 @@ function analyze(){
  if(type==="puxando para o peito")recommendation="Experimente ajustar a Geral e Red Dot em pequenos passos.";
  if(type==="perfeita")recommendation="Excelente! Salve esta configuração como ÓTIMA no histórico.";
  const box=document.getElementById("analysis");
- box.classList.remove("hidden");
- box.innerHTML="";
- const heading=document.createElement("h3");
- heading.style.color="#c39aff";
- heading.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
- const p=document.createElement("p");
- p.className="sub";
- p.textContent=recommendation;
- const disclaimer=document.createElement("p");
- disclaimer.className="note";
+ box.classList.remove("hidden");box.innerHTML="";
+ const heading=document.createElement("h3");heading.style.color="#c39aff";heading.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
+ const p=document.createElement("p");p.className="sub";p.textContent=recommendation;
+ const disclaimer=document.createElement("p");disclaimer.className="note";
  disclaimer.textContent="Sugestão inicial baseada no seu feedback. A análise por IA conectada será implementada posteriormente.";
  box.append(heading,p,disclaimer);
 }
 </script>
 </body>
 </html>
-
-
