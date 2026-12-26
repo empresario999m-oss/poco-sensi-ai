@@ -2,593 +2,722 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09090d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09070f">
 <title>POCO SENSI AI</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#09090d;color:#f5f5f7;font-family:Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}
+:root{
+--bg:#09070f;
+--panel:rgba(20,16,29,.88);
+--line:rgba(190,135,255,.2);
+--red:#ff3158;
+--purple:#a45cff;
+--gold:#e8bd68;
+--muted:#a9a1b5;
+--white:#f8f5ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+min-height:100vh;
+background:#09070f;
+color:var(--white);
+font-family:Inter,Arial,sans-serif;
+background-image:
+linear-gradient(180deg,rgba(7,5,13,.72),rgba(7,5,13,.94)),
+url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=85");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-.app{max-width:480px;margin:auto;padding:18px 16px 90px}
 .hidden{display:none!important}
-header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 26px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#ed2445,#7625b9);display:grid;place-items:center;font-size:23px;font-weight:900}
-.brand h2{font-size:18px}
-.brand h2 span{color:#f23b58}
-.brand small{display:block;color:#888;font-size:9px;margin-top:4px}
-.status{color:#bd91ff;border:1px solid #51346d;background:#1b1424;border-radius:20px;padding:7px 10px;font-size:10px}
-.card{background:#17171d;border:1px solid #303039;border-radius:17px;padding:17px;margin-bottom:14px}
-.hero{background:linear-gradient(135deg,#28131e,#1b1528,#111115);border:1px solid #543044;padding:23px;border-radius:20px;margin-bottom:23px}
-.eyebrow{color:#f05a75;font-size:10px;letter-spacing:2px;font-weight:bold}
-.hero h1{font-size:27px;line-height:1.2;margin:12px 0}
-.hero p{font-size:12px;line-height:1.6;color:#aaa}
-.device{display:flex;justify-content:space-between;margin-top:20px;font-size:11px}
-.muted{color:#888}
-.section{font-size:16px;margin:23px 0 13px}
-.sub{color:#999;font-size:11px;line-height:1.5;margin-top:6px}
+.app{
+max-width:520px;
+margin:auto;
+padding:18px 16px calc(105px + env(safe-area-inset-bottom));
+}
+.glass,.card{
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:18px;
+padding:17px;
+margin-bottom:14px;
+backdrop-filter:blur(16px);
+box-shadow:0 12px 35px #0005;
+}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin:5px 0 22px;
+}
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
+}
+.logo{
+width:44px;
+height:44px;
+border-radius:14px;
+display:grid;
+place-items:center;
+font-weight:1000;
+font-size:23px;
+background:linear-gradient(135deg,var(--red),#6d27b8);
+box-shadow:0 0 25px #a12b704d;
+}
+  .brand h2{
+font-size:17px;
+margin:0;
+}
+.brand h2 span{color:#ff5477}
+.brand small{
+display:block;
+color:var(--muted);
+font-size:9px;
+letter-spacing:1.5px;
+margin-top:4px;
+}
+.status{
+font-size:10px;
+color:var(--gold);
+border:1px solid #9d794d66;
+padding:8px 10px;
+border-radius:30px;
+background:#251b20;
+}
+.hero{
+padding:23px;
+border-radius:22px;
+background:linear-gradient(125deg,#2c101fdd,#241337e8,#11101be8);
+border:1px solid #a94c7a66;
+margin-bottom:20px;
+position:relative;
+overflow:hidden;
+}
+.hero:after{
+content:"";
+position:absolute;
+width:180px;
+height:180px;
+border-radius:50%;
+right:-70px;
+top:-80px;
+background:radial-gradient(circle,#a34dff66,transparent 70%);
+}
+.eyebrow{
+font-size:10px;
+letter-spacing:2px;
+color:#ff7791;
+font-weight:800;
+}
+.hero h1{
+font-size:27px;
+line-height:1.18;
+margin:12px 0;
+}
+.hero p,.sub{
+color:var(--muted);
+font-size:12px;
+line-height:1.6;
+}
+  .hero p{max-width:340px}
+.gold{color:var(--gold)}
+.section{font-size:16px;margin:23px 0 12px}
+.titleline{font-size:21px;margin:0 0 6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.option{padding:15px 8px;border-radius:12px;border:1px solid #393942;background:#202027;color:#ddd;font-size:12px;font-weight:bold}
-.option.active{border-color:#ef3655;background:#30131e;color:#ff7189}
-.option.purple.active{border-color:#a16aff;background:#251832;color:#c7a5ff}
-.field{margin:16px 0}
-.field label{display:flex;justify-content:space-between;color:#ccc;font-size:12px;margin-bottom:10px}
-.field output{color:#c39aff;font-weight:bold}
-input[type=range]{width:100%;accent-color:#f13a59}
-input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:14px;border-radius:11px;border:1px solid #393943;background:#202027;color:white;outline:none}
-textarea{resize:vertical;min-height:85px}
-.primary,.secondary,.danger{width:100%;padding:16px;border-radius:12px;border:0;font-weight:bold;margin-top:12px}
-.primary{color:white;background:linear-gradient(100deg,#d7193e,#8b2bc2)}
-.secondary{color:#d2b5ff;background:#261b34;border:1px solid #754ba0}
-.danger{color:#ff8290;background:#32131c;border:1px solid #7b293c}
-.resultrow{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #303039;color:#ccc;font-size:13px}
-.resultrow strong{color:#ff607b}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111116;border-top:1px solid #303039;display:flex;justify-content:space-around;padding:12px 3px max(12px,env(safe-area-inset-bottom));z-index:5}
-.nav button{border:0;background:none;color:#888;font-size:9px;display:flex;align-items:center;flex-direction:column;gap:5px}
-.nav button span{font-size:19px}
-.nav button.active{color:#ff526f}
-.badge{display:inline-block;padding:6px 9px;background:#2c1736;color:#c9a5ff;border-radius:20px;font-size:10px}
-.historyitem{background:#202027;border:1px solid #393943;border-radius:13px;padding:14px;margin-top:11px}
-.historyitem p{font-size:11px;color:#999;margin-top:7px}
-.rating{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-.rating button{border:1px solid #444;background:#292930;color:#ddd;padding:9px;border-radius:9px;font-size:11px}
-.rating button.selected{border-color:#a16aff;color:#d1b4ff;background:#291c39}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
-.loginbox{width:100%;max-width:390px}
-.loginlogo{text-align:center;margin-bottom:30px}
-.loginlogo .logo{margin:0 auto 14px;width:62px;height:62px;font-size:30px}
-.loginlogo h1{font-size:25px}
-.loginlogo h1 span{color:#f23b58}
-.loginlogo p{color:#999;font-size:11px;margin-top:7px}
-.note{font-size:10px;color:#888;line-height:1.6;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.option{padding:13px 8px;border-radius:12px;border:1px solid #55445f;background:#211b2b;color:#ddd;font-size:11px;font-weight:800}
+.option.active{border-color:var(--red);background:#3a1425;color:#ff9aab;box-shadow:0 0 16px #ff315822}
+.option.purple.active{border-color:var(--purple);background:#2b1b40;color:#d7b7ff}
+.field{margin:15px 0}
+.field label{display:flex;justify-content:space-between;gap:8px;color:#d9d2e2;font-size:11px;margin-bottom:9px}
+.field output{color:#d4adff;font-weight:bold}
+input[type=range]{width:100%;accent-color:var(--red)}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid #51445d;background:#171320;color:white;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+textarea{min-height:85px;resize:vertical}
+.primary,.secondary,.danger{width:100%;padding:14px;border-radius:12px;border:0;font-weight:900;margin-top:10px}
+.primary{color:white;background:linear-gradient(100deg,#e51e49,#812ed0);box-shadow:0 8px 24px #a32d6438}
+.secondary{color:#e0c6ff;background:#2b1d3a;border:1px solid #8054a9}
+.danger{color:#ff9cab;background:#351622;border:1px solid #8e344c}
+.tiny{font-size:10px;color:var(--muted);line-height:1.55}
 .page{display:none}
 .page.active{display:block}
-.titleline{font-size:21px;margin-bottom:6px}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:2px;padding:10px 3px calc(10px + env(safe-area-inset-bottom));background:#100d18ed;border-top:1px solid #6f4a8066;backdrop-filter:blur(18px)}
+.nav button{border:0;background:none;color:#9b91a8;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px}
+.nav button span{font-size:18px}
+.nav button.active{color:#ff6381}
+.resultrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff18;font-size:13px;color:#d7cfdf}
+.resultrow strong{color:#ff7892}
+.historyitem{background:#211a2a;border:1px solid #594465;border-radius:13px;padding:14px;margin-top:11px}
+.historyitem p{font-size:11px;color:#aaa;margin:7px 0}
+.rating{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.rating button{border:1px solid #55475e;background:#2b2433;color:#ddd;padding:9px;border-radius:9px;font-size:10px}
+.rating button.selected{border-color:var(--gold);color:var(--gold)}
+.plan{border:1px solid #60466f;background:linear-gradient(145deg,#24182fdd,#17121fdd)}
+.plan h3{margin:0 0 6px}
+.price{font-size:25px;font-weight:900;color:var(--gold);margin:12px 0}
+  .login{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:22px;
+}
+.loginbox{
+width:100%;
+max-width:400px;
+}
+.loginlogo{
+text-align:center;
+margin-bottom:22px;
+}
+.loginlogo .logo{
+margin:0 auto 14px;
+width:65px;
+height:65px;
+font-size:30px;
+}
+.loginlogo h1{
+font-size:25px;
+margin:0;
+}
+.loginlogo h1 span{color:#ff5477}
+.loginlogo p{
+color:var(--muted);
+font-size:10px;
+letter-spacing:1.5px;
+}
+.note{
+font-size:10px;
+color:#a79daf;
+line-height:1.6;
+margin-top:12px;
+}
+.pill{
+display:inline-block;
+padding:6px 9px;
+background:#33213f;
+color:#d8b5ff;
+border-radius:30px;
+font-size:10px;
+}
+.statgrid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:9px;
+}
+.stat{
+padding:13px;
+border:1px solid #ffffff18;
+border-radius:12px;
+background:#ffffff08;
+}
+.stat b{
+display:block;
+font-size:19px;
+color:var(--gold);
+}
+.stat small{
+color:var(--muted);
+font-size:10px;
+}
+.authlinks{
+display:flex;
+gap:8px;
+}
+.authlinks button{flex:1}
+.checkline{
+display:flex;
+gap:9px;
+align-items:flex-start;
+font-size:11px;
+color:var(--muted);
+line-height:1.5;
+margin:12px 0;
+}
 </style>
 </head>
-
 <body>
-
 <section id="login" class="login">
  <div class="loginbox">
   <div class="loginlogo">
    <div class="logo">P</div>
    <h1>POCO <span>SENSI AI</span></h1>
-   <p>ACESSO INDIVIDUAL • GAMING EXPERIENCE</p>
+   <p>PRECISÃO • CONTROLE • PERFORMANCE</p>
   </div>
   <div class="card">
-   <h2 style="margin-bottom:7px">Bem-vindo de volta</h2>
-   <p class="sub">Entre na sua conta para acessar suas configurações.</p>
+   <h2 style="margin:0 0 6px">Acesse sua conta</h2>
+   <p class="sub">Entre para acessar suas configurações e seu histórico.</p>
    <div class="field">
     <label>E-MAIL</label>
-    <input id="email" type="email" placeholder="Seu e-mail">
+    <input id="email" type="email" autocomplete="email" placeholder="Seu e-mail">
    </div>
    <div class="field">
     <label>SENHA</label>
-    <input id="password" type="password" placeholder="Sua senha">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
    </div>
    <button class="primary" onclick="loginUser()">ENTRAR</button>
-  <button class="secondary" onclick="resetPassword()">ESQUECI MINHA SENHA</button>
-    <div id="newPasswordBox" class="card hidden">
-  <h3>CRIAR NOVA SENHA</h3>
-  <input type="password" id="newPassword" placeholder="Digite sua nova senha">
-  <button onclick="updateRecoveredPassword()">SALVAR NOVA SENHA</button>
+   <div class="authlinks">
+    <button class="secondary" onclick="registerUser()">CRIAR CONTA</button>
+    <button class="secondary" onclick="resetPassword()">RECUPERAR SENHA</button>
+   </div>
+   <div id="newPasswordBox" class="hidden">
+    <div class="field">
+     <label>NOVA SENHA</label>
+     <input id="newPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
     </div>
-   <button class="secondary" onclick="registerUser()">CRIAR MINHA CONTA</button>
-   <p id="authMessage" class="note">Sua conta será protegida pelo Supabase Auth.</p>
+    <button class="primary" onclick="updateRecoveredPassword()">SALVAR NOVA SENHA</button>
+   </div>
+   <p id="authMessage" class="note">Sua senha é gerenciada pelo Supabase Auth. Nunca compartilhe sua senha.</p>
   </div>
+  <p class="tiny" style="text-align:center">POCO SENSI AI • Acesso protegido por autenticação.</p>
  </div>
 </section>
-
 <div id="application" class="app hidden">
-<header>
- <div class="brand">
-  <div class="logo">P</div>
-  <div><h2>POCO <span>SENSI AI</span></h2><small>ADVANCED SENSITIVITY GENERATOR</small></div>
- </div>
- <div class="status">● AI SYSTEM</div>
-</header>
+ <header class="top"><div class="brand"><div class="logo">P</div><div><h2>POCO <span>SENSI AI</span></h2><small>ADVANCED AIM LAB</small></div></div><div class="status" id="planBadge">PLANO FREE</div></header>
 
-<section id="home" class="page active">
- <div class="hero">
-  <div class="eyebrow">GAMING EXPERIENCE</div>
-  <h1>SUA MIRA.<br>SEU CONTROLE.</h1>
-  <p>Uma nova experiência para criar, testar e evoluir suas sensibilidades.</p>
-  <div class="device"><span class="muted">DISPOSITIVO</span><strong>POCO X7 PRO</strong></div>
- </div>
- <h3 class="section">CENTRAL DE CONTROLE</h3>
- <div class="grid2">
-  <button class="option" onclick="showPage('generator')">🎯<br><br>GERADOR AI</button>
-  <button class="option purple" onclick="showPage('lab')">🧠<br><br>LABORATÓRIO</button>
-  <button class="option" onclick="showPage('history')">📚<br><br>HISTÓRICO</button>
-  <button class="option purple" onclick="showPage('premium')">👑<br><br>PREMIUM</button>
- </div>
- <h3 class="section">SUA EVOLUÇÃO</h3>
- <div class="card">
-  <div class="eyebrow">AI SENSI EVOLUTION</div>
-  <h3 style="margin-top:10px">Sua próxima configuração começa aqui.</h3>
-  <p class="sub">Gere uma sensibilidade, teste no treinamento e envie seu feedback para receber recomendações.</p>
-  <button class="primary" onclick="showPage('generator')">COMEÇAR AGORA</button>
- </div>
-</section>
-
-<section id="generator" class="page">
- <h2 class="titleline">Gerador inteligente</h2>
- <p class="sub">Configure seu estilo e crie uma nova sensibilidade.</p>
- <h3 class="section">01 — SELECIONE O JOGO</h3>
- <div class="grid2">
-  <button class="option active" data-group="game">FREE FIRE</button>
-  <button class="option" data-group="game">FREE FIRE MAX</button>
- </div>
- <h3 class="section">02 — ESTILO DE JOGO</h3>
- <div class="grid3">
-  <button class="option active" data-group="style">🔥 CAPA</button>
-  <button class="option purple" data-group="style">🎯 PRECISÃO</button>
-  <button class="option" data-group="style">⚡ RUSH</button>
- </div>
- <h3 class="section">03 — SEU DISPOSITIVO</h3>
- <div class="card">
-  <div class="field"><label>Modelo do aparelho</label><input id="device" value="POCO X7 PRO"></div>
-  <div class="field"><label>Quantidade de dedos</label><select id="fingers"><option>2 dedos</option><option selected>3 dedos</option><option>4 dedos</option></select></div>
-  <div class="field"><label>Intensidade da sensibilidade <output id="intensityOut">75</output></label><input id="intensity" type="range" min="1" max="100" value="75"></div>
-  <div class="field"><label>Controle da mira <output id="controlOut">70</output></label><input id="control" type="range" min="1" max="100" value="70"></div>
-  <div class="field"><label>Velocidade de puxada <output id="dragOut">70</output></label><input id="drag" type="range" min="1" max="100" value="70"></div>
-  <div class="field"><label>DPI <output id="dpiOut">469</output></label><input id="dpi" type="range" min="320" max="700" value="469"></div>
-  <div class="field"><label>Botão de tiro <output id="buttonOut">51%</output></label><input id="buttonSize" type="range" min="30" max="100" value="51"></div>
- </div>
- <button class="primary" onclick="generate()">✦ GERAR SENSIBILIDADE</button>
- <div id="generated" class="card hidden">
-  <div class="eyebrow">SUA NOVA CONFIGURAÇÃO</div>
-  <div id="generatedValues"></div>
-  <button class="secondary" onclick="saveGeneration()">SALVAR NO HISTÓRICO</button>
-  <button class="secondary" onclick="copyGeneration()">COPIAR CONFIGURAÇÃO</button>
- </div>
-</section>
-
-<section id="lab" class="page">
- <h2 class="titleline">AI SENSI TEST</h2>
- <p class="sub">Conte como sua mira se comportou no treinamento.</p>
- <div class="card">
-  <div class="eyebrow">LABORATÓRIO INTELIGENTE</div>
-  <h3 style="margin:12px 0">O que aconteceu durante o teste?</h3>
-  <div id="feedbackOptions">
-   <div class="field"><label><input type="radio" name="feedback" value="passando da cabeça"> Mira passando da cabeça</label></div>
-   <div class="field"><label><input type="radio" name="feedback" value="puxada lenta"> Puxada muito lenta</label></div>
-   <div class="field"><label><input type="radio" name="feedback" value="puxada rápida"> Puxada muito rápida</label></div>
-   <div class="field"><label><input type="radio" name="feedback" value="recuo difícil"> Difícil controlar o recuo</label></div>
-   <div class="field"><label><input type="radio" name="feedback" value="puxando para o peito"> Mira puxando para o peito</label></div>
-   <div class="field"><label><input type="radio" name="feedback" value="perfeita"> A mira está perfeita</label></div>
+ <section id="home" class="page active">
+  <div class="hero"><div class="eyebrow">✦ INTELLIGENT SENSITIVITY SYSTEM</div><h1>Sua mira.<br><span class="gold">Seu controle.</span><br>Seu melhor jogo.</h1><p>Crie uma configuração universal para suas armas, ajuste ao seu aparelho e acompanhe sua evolução.</p></div>
+  <div class="statgrid">
+   <div class="stat"><b id="homePlan">FREE</b><small>Seu plano atual</small></div>
+   <div class="stat"><b id="homeRemaining">—</b><small>Gerações restantes hoje</small></div>
   </div>
-  <label class="sub">Observações adicionais</label>
-  <textarea id="observations" placeholder="Conte mais sobre seu teste..."></textarea>
-  <button class="primary" onclick="analyze()">ANALISAR RESULTADO</button>
-  <div id="analysis" class="hidden" style="margin-top:17px"></div>
- </div>
-</section>
+  <h3 class="section">Central do jogador</h3>
+  <div class="card"><h3 style="margin:0 0 7px">🎯 Gerador de sensibilidade</h3><p class="sub">Configure aparelho, jogo e estilo de mira para receber uma base de sensibilidade.</p><button class="primary" onclick="showPage('generator')">ABRIR GERADOR</button></div>
+  <div class="card"><h3 style="margin:0 0 7px">🧪 Laboratório de mira</h3><p class="sub">Faça um teste de arrasto na tela e registre como sua mira se comportou dentro do jogo.</p><button class="secondary" onclick="showPage('lab')">ABRIR LABORATÓRIO</button></div>
+  <div class="card"><h3 style="margin:0 0 7px">🔐 Segurança da conta</h3><p class="sub">Use uma senha exclusiva, mantenha seu e-mail protegido e saia da conta em aparelhos compartilhados.</p><button class="secondary" onclick="logoutUser()">SAIR DA CONTA</button></div>
+ </section>
 
-<section id="history" class="page">
- <h2 class="titleline">Meu histórico</h2>
- <p class="sub">Suas configurações geradas e avaliações.</p>
- <div id="historyList"><div class="card"><p class="sub">Suas gerações aparecerão aqui depois de salvar a primeira sensibilidade.</p></div></div>
-</section>
+ <section id="generator" class="page">
+  <h2 class="titleline">Gerador inteligente</h2><p class="sub">Uma configuração universal para todas as armas. Os valores são sugestões iniciais calculadas pelos parâmetros informados.</p>
+  <div class="card">
+   <h3 class="section" style="margin-top:0">01 • Jogo</h3>
+   <div class="grid2"><button class="option active" data-group="game" data-value="Free Fire">FREE FIRE</button><button class="option" data-group="game" data-value="Free Fire MAX">FREE FIRE MAX</button></div>
+   <h3 class="section">02 • Aparelho</h3>
+   <div class="field"><label>MARCA</label><select id="brand"><option>POCO</option><option>Xiaomi</option><option>Redmi</option><option>Samsung</option><option>Motorola</option><option>iPhone</option><option>Realme</option><option>Infinix</option><option>Outro</option></select></div>
+   <div class="field"><label>MODELO DO APARELHO</label><input id="device" type="text" value="POCO X7 Pro" placeholder="Ex.: POCO X7 Pro"></div>
+   <div class="field"><label>FPS CONFIGURADO</label><select id="fps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="90">90 FPS</option><option value="120">120 FPS</option><option value="auto">Automático / não sei</option></select></div>
+   <div class="field"><label>ESTILO DE MIRA</label><div class="grid2"><button class="option active" data-group="style" data-value="CAPA">PUXAR CAPA</button><button class="option" data-group="style" data-value="PRECISÃO">PRECISÃO</button><button class="option" data-group="style" data-value="EQUILIBRADO">EQUILIBRADO</button><button class="option" data-group="style" data-value="RASTREIO">RASTREIO</button></div></div>
+   <h3 class="section">03 • Seu controle</h3>
+   <div class="field"><label>INTENSIDADE DO ARRASTO <output id="intensityOut">70</output></label><input id="intensity" type="range" min="1" max="100" value="70"></div>
+   <div class="field"><label>CONTROLE DA MIRA <output id="controlOut">65</output></label><input id="control" type="range" min="1" max="100" value="65"></div>
+   <div class="field"><label>VELOCIDADE DO ARRASTO <output id="dragOut">60</output></label><input id="drag" type="range" min="1" max="100" value="60"></div>
+   <div class="field"><label>DPI ATUAL <output id="dpiOut">469</output></label><input id="dpi" type="range" min="300" max="800" value="469"></div>
+   <div class="field"><label>TAMANHO DO BOTÃO DE TIRO <output id="buttonOut">51%</output></label><input id="buttonSize" type="range" min="30" max="100" value="51"></div>
+   <div class="field"><label>QUANTIDADE DE DEDOS</label><select id="fingers"><option value="2">2 dedos</option><option value="3" selected>3 dedos</option><option value="4">4 dedos</option><option value="5">5 dedos</option></select></div>
+   <button class="primary" onclick="generate()">✦ GERAR SENSIBILIDADE</button>
+   <div id="generationStatus" class="note">Carregando informações do plano...</div>
+  </div>
+  <div id="generated" class="card hidden"><div class="eyebrow">✦ CONFIGURAÇÃO GERADA</div><h3 id="generatedTitle">Sua sensibilidade</h3><div id="generatedValues"></div><p class="note" id="generatedMeta"></p><button class="secondary" onclick="copyGeneration()">COPIAR CONFIGURAÇÃO</button><button class="primary" onclick="saveGeneration()">SALVAR NO HISTÓRICO</button></div>
+ </section>
 
-<section id="premium" class="page">
- <div class="hero">
-  <div class="eyebrow">EXPERIÊNCIA AVANÇADA</div>
-  <h1>PREMIUM CONTROL</h1>
-  <p>Recursos avançados para personalizar e acompanhar sua evolução.</p>
- </div>
- <div class="card">
-  <h3 style="color:#c39aff">👑 POCO SENSI AI PREMIUM</h3>
-  <div class="resultrow">Sensibilidade por arma <strong>PREMIUM</strong></div>
-  <div class="resultrow">Comparador de configurações <strong>PREMIUM</strong></div>
-  <div class="resultrow">Análise avançada <strong>PREMIUM</strong></div>
-  <div class="resultrow">Perfis ilimitados <strong>PREMIUM</strong></div>
-  <div class="resultrow">Exportação de configurações <strong>PREMIUM</strong></div>
-  <p class="note">Os recursos premium serão implementados posteriormente.</p>
- </div>
-</section>
+ <section id="lab" class="page">
+  <h2 class="titleline">Laboratório de mira</h2><p class="sub">Teste simples de toque e arrasto. O navegador não consegue ler os movimentos da mira dentro do Free Fire; este teste não é telemetria do jogo.</p>
+  <div class="card"><div class="eyebrow">TOUCH DRAG TEST</div><h3>Arraste o ponto até o alvo</h3><p class="sub">Faça o movimento que costuma usar para puxar a mira. O teste mede o arrasto nesta página.</p>
+   <div id="testArea" style="height:220px;border:1px dashed #a45cff88;border-radius:15px;background:radial-gradient(circle at center,#3a1b4c88,#100d18);position:relative;overflow:hidden;touch-action:none;margin:14px 0">
+    <div id="target" style="position:absolute;width:24px;height:24px;border:3px solid #e8bd68;border-radius:50%;left:78%;top:18%;box-shadow:0 0 18px #e8bd68"></div>
+    <div id="dragPoint" style="position:absolute;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff3158,#a45cff);left:10%;top:78%;box-shadow:0 0 20px #ff3158"></div>
+   </div>
+   <p id="testResult" class="sub">Toque no ponto colorido e arraste até o alvo.</p><button class="primary" onclick="resetDragTest()">REINICIAR TESTE</button>
+  </div>
+  <div class="card"><h3>Como sua mira se comportou no jogo?</h3>
+   <div id="feedbackOptions">
+    <label class="checkline"><input type="radio" name="feedback" value="passando da cabeça"> Mira passando da cabeça</label>
+        <label class="checkline"><input type="radio" name="feedback" value="puxada muito lenta"> Puxada muito lenta</label>
+    <label class="checkline"><input type="radio" name="feedback" value="puxada muito rápida"> Puxada muito rápida</label>
+    <label class="checkline"><input type="radio" name="feedback" value="recuo difícil"> Difícil controlar o recuo</label>
+    <label class="checkline"><input type="radio" name="feedback" value="puxando para o peito"> Mira puxando para o peito</label>
+    <label class="checkline"><input type="radio" name="feedback" value="perfeita"> A mira está perfeita</label>
+   </div>
+   <div class="field"><label>OBSERVAÇÕES</label><textarea id="observations" placeholder="Conte como foi seu teste..."></textarea></div>
+   <button class="primary" onclick="analyze()">ANALISAR RESULTADO</button><div id="analysis" class="hidden" style="margin-top:15px"></div>
+  </div>
+ </section>
+
+ <section id="history" class="page"><h2 class="titleline">Meu histórico</h2><p class="sub">Configurações salvas na sua conta.</p><div id="historyList" class="card"><p class="sub">Carregando histórico...</p></div></section>
+
+ <section id="profiles" class="page"><h2 class="titleline">Perfis de jogador</h2><p class="sub">Organize configurações para diferentes estilos ou aparelhos.</p>
+  <div class="card"><div class="field"><label>NOME DO PERFIL</label><input id="profileName" type="text" placeholder="Ex.: Principal / Ranqueada"></div><div class="field"><label>APARELHO</label><input id="profileDevice" type="text" placeholder="Modelo do aparelho"></div><button class="primary" onclick="savePlayerProfile()">SALVAR PERFIL</button><p id="profileMessage" class="note"></p></div>
+  <div id="profileList"></div>
+ </section>
+
+ <section id="premium" class="page"><h2 class="titleline">Planos Premium</h2><p class="sub">Escolha o plano que combina com sua evolução. Os valores abaixo são informativos; a compra ainda precisa ser conectada a um provedor de pagamento e validada no servidor.</p>
+  <div class="card plan"><span class="pill">PARA COMEÇAR</span><h3 style="margin-top:12px">PREMIUM START</h3><div class="price">R$ 9,90 <small style="font-size:11px">/ mês</small></div><p class="sub">15 gerações por dia • 30 configurações salvas • 3 perfis</p><p class="tiny">Semanal R$ 3,99 • Mensal R$ 9,90 • Anual R$ 59,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Start')">VER OPÇÕES</button></div>
+  <div class="card plan"><span class="pill">MAIS RECURSOS</span><h3 style="margin-top:12px">PREMIUM PRO</h3><div class="price">R$ 16,90 <small style="font-size:11px">/ mês</small></div><p class="sub">Gerações ilimitadas • 100 configurações salvas • 5 perfis</p><p class="tiny">Semanal R$ 6,99 • Mensal R$ 16,90 • Anual R$ 99,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Pro')">VER OPÇÕES</button></div>
+  <div class="card plan"><span class="pill gold">EXPERIÊNCIA COMPLETA</span><h3 style="margin-top:12px">PREMIUM ULTRA AI</h3><div class="price">R$ 29,90 <small style="font-size:11px">/ mês</small></div><p class="sub">Gerações, salvamentos e perfis ilimitados. Recursos de IA quando o serviço seguro estiver conectado.</p><p class="tiny">Semanal R$ 11,99 • Mensal R$ 29,90 • Anual R$ 179,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Ultra AI')">VER OPÇÕES</button></div>
+  <div class="card">
+  <h3>Detalhes do plano</h3>
+  <div class="sub" id="purchaseInfo">Toque em VER OPÇÕES para conhecer os benefícios e os preços de cada plano. Nenhum pagamento é processado nesta versão.</div>
+  </div>
+ </section>
+
+ <section id="account" class="page"><h2 class="titleline">Minha conta</h2><p class="sub">Controles básicos da sua sessão.</p><div class="card"><div class="field"><label>E-MAIL DA CONTA</label><input id="accountEmail" type="email" disabled></div><p class="tiny">A senha não é exibida nem armazenada pelo aplicativo. O Supabase Auth gerencia a autenticação.</p><button class="secondary" onclick="sendPasswordReset()">ENVIAR LINK PARA TROCAR SENHA</button><button class="danger" onclick="logoutUser()">SAIR DA CONTA</button></div>
+   <div class="card">
+ <h3>Minha assinatura</h3>
+ <p class="sub" id="subscriptionPlan">Consultando assinatura...</p>
+ <p class="sub" id="subscriptionStatus">Status: aguardando consulta</p>
+ <p class="sub" id="subscriptionPeriod">Duração: —</p>
+ <p class="sub" id="subscriptionDates">Validade: —</p>
+   </div>
+
+<div class="card">
+ <h3>Minha assinatura</h3>
+ <p class="sub" id="subscriptionPlan">Consultando assinatura...</p>
+ <p class="sub" id="subscriptionStatus">Status: aguardando consulta</p>
+ <p class="sub" id="subscriptionPeriod">Duração: —</p>
+ <p class="sub" id="subscriptionDates">Validade: —</p>
+</div>
+
+<div class="card"><h3>Privacidade e segurança</h3> class="sub">Nunca compartilhe sua senha, códigos de recuperação ou dados de pagamento. A proteção dos registros depende também das políticas RLS e da validação do servidor.</></div></section>
 </div>
 
 <nav id="navigation" class="nav hidden">
  <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>INÍCIO</button>
  <button data-page="generator" onclick="showPage('generator')"><span>🎯</span>GERADOR</button>
- <button data-page="lab" onclick="showPage('lab')"><span>🧠</span>LABORATÓRIO</button>
+ <button data-page="lab" onclick="showPage('lab')"><span>🧪</span>LAB</button>
  <button data-page="history" onclick="showPage('history')"><span>◷</span>HISTÓRICO</button>
- <button data-page="premium" onclick="showPage('premium')"><span>♛</span>PREMIUM</button>
+ <button data-page="premium" onclick="showPage('premium')"><span>♛</span>PLANOS</button>
+ <button data-page="profiles" onclick="showPage('profiles')"><span>♙</span>PERFIS</button>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+"use strict";
+  /* Use somente a chave publishable/anon do Supabase no navegador. Nunca coloque service_role aqui. */
 const SUPABASE_URL="https://dyagsmiacjyvzymwbukr.supabase.co";
 const SUPABASE_KEY="sb_publishable_XSqS_T1Rekqm-NLeHeIksA_ADE_AEy2";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentConfig=null;
-let historyItems=[];
-
-const STORAGE_KEY="pocoSensiAI_history_v1";
-
-function loadHistory(){
- try{
-  const saved=localStorage.getItem(STORAGE_KEY);
-  historyItems=saved?JSON.parse(saved):[];
-  if(!Array.isArray(historyItems))historyItems=[];
- }catch(error){
-  historyItems=[];
- }
-}
-
-function saveHistory(){
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(historyItems));
- }catch(error){
-  console.error("Erro ao salvar histórico:",error);
- }
-} 
-  async function loadHistoryFromSupabase(){
- const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
- if(userError || !user){
-  console.error("Usuário não encontrado:",userError);
-  return;
- }
-
- const {data,error}=await supabaseClient
-  .from("sensitivities")
-  .select("id,game,device,style,values,dpi,button_size,rating,fingers,created_at")
-  .eq("user_id",user.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  console.error("Erro ao carregar histórico:",error);
-  return;
- }
-
- historyItems=(data || []).map(row=>({
-  id:row.id,
-  game:row.game,
-  device:row.device,
-  style:row.style,
-  values:Array.isArray(row.values)?row.values:[],
-  dpi:row.dpi,
-  button:row.button_size,
-  rating:row.rating || "",
-  fingers:row.fingers,
-  date:row.created_at
-   ? new Date(row.created_at).toLocaleString("pt-BR")
-   : ""
- }));
-
- renderHistory();
-  }
-
-loadHistory();
-
-function showApplication(){
- document.getElementById("login").classList.add("hidden");
- document.getElementById("application").classList.remove("hidden");
- document.getElementById("navigation").classList.remove("hidden");
- showPage("home");
- loadHistoryFromSupabase();
-}
-
-function showLogin(){
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("application").classList.add("hidden");
- document.getElementById("navigation").classList.add("hidden");
-}
-
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
+let currentConfig=null,historyItems=[],playerProfiles=[];
+const STORAGE_KEY="pocoSensiAI_history_v2";
+const $=id=>document.getElementById(id);
+const message=(id,text)=>{if($(id))$(id).textContent=text};
+function selected(group){return document.querySelector('[data-group="'+group+'"].active')?.dataset.value||""}
+document.querySelectorAll("[data-group]").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll('[data-group="'+btn.dataset.group+'"]').forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}));
+["intensity","control","drag","dpi","buttonSize"].forEach(id=>{
+ const el=$(id);if(!el)return;
+ const out=$(id+"Out");const update=()=>{out.textContent=el.value+(id==="buttonSize"?"%":"")};
+ el.addEventListener("input",update);update();
+});
+function setAuthMessage(text){message("authMessage",text)}
 async function loginUser(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const message=document.getElementById("authMessage");
- if(!email||!password){message.textContent="Informe seu e-mail e sua senha.";return;}
- message.textContent="Verificando seus dados...";
- const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){message.textContent="Não foi possível entrar: "+error.message;return;}
- showApplication();
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password)return setAuthMessage("Informe seu e-mail e sua senha.");
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error)return setAuthMessage("Não foi possível entrar: "+error.message);
+ await showApplication();
 }
-
 async function registerUser(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const message=document.getElementById("authMessage");
- if(!email||!password){message.textContent="Informe seu e-mail e crie uma senha.";return;}
- if(password.length<8){message.textContent="A senha precisa ter pelo menos 8 caracteres.";return;}
- message.textContent="Criando sua conta...";
- const {data,error}=await supabaseClient.auth.signUp({email,password});
- if(error){message.textContent="Não foi possível cadastrar: "+error.message;return;}
- if(data.session){showApplication();}
- else{message.textContent="Cadastro iniciado! Confira seu e-mail para confirmar a conta antes de entrar.";}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<8)return setAuthMessage("Informe um e-mail válido e uma senha com pelo menos 8 caracteres.");
+ const {error}=await supabaseClient.auth.signUp({email,password});
+ if(error)return setAuthMessage("Não foi possível criar a conta: "+error.message);
+ setAuthMessage("Cadastro enviado. Se a confirmação de e-mail estiver ativa, confira sua caixa de entrada.");
 }
-
-async function logoutUser(){
- await supabaseClient.auth.signOut();
- showLogin();
+async function resetPassword(){
+ const email=$("email").value.trim();
+ if(!email)return setAuthMessage("Digite seu e-mail primeiro.");
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ if(error)return setAuthMessage("Não foi possível enviar o link: "+error.message);
+ setAuthMessage("Se o endereço estiver cadastrado, você receberá as instruções por e-mail.");
+}
+async function sendPasswordReset(){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user?.email)return alert("Não foi possível identificar o e-mail da conta.");
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+location.pathname});
+ alert(error?"Erro ao enviar: "+error.message:"Se o endereço estiver ativo, o link de recuperação será enviado.");
 }
 async function updateRecoveredPassword(){
- const password=document.getElementById("newPassword").value;
- const message=document.getElementById("authMessage");
-
- if(password.length<8){
-  message.textContent="A nova senha precisa ter pelo menos 8 caracteres.";
-  return;
- }
-
- message.textContent="Salvando nova senha...";
-
- const {error}=await supabaseClient.auth.updateUser({
-  password:password
- });
-
- if(error){
-  message.textContent="Erro ao atualizar senha: "+error.message;
-  return;
- }
-
- document.getElementById("newPassword").value="";
- document.getElementById("newPasswordBox").classList.add("hidden");
- message.textContent="Senha atualizada com sucesso! Agora você pode entrar.";
+ const password=$("newPassword").value;
+ if(password.length<8)return alert("Use uma senha com pelo menos 8 caracteres.");
+ const {error}=await supabaseClient.auth.updateUser({password});
+ if(error)return alert("Não foi possível atualizar: "+error.message);
+ $("newPassword").value="";$("newPasswordBox").classList.add("hidden");alert("Senha atualizada.");
 }
-  async function resetPassword(){
- const email=document.getElementById("email").value.trim();
- const message=document.getElementById("authMessage");
-
- if(!email){
-  message.textContent="Digite seu e-mail antes de solicitar a recuperação.";
-  return;
- }
-
- message.textContent="Enviando e-mail de recuperação...";
-
- const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-  redirectTo:"https://empresario999m-oss.github.io/poco-sensi-ai/"
- });
-
- if(error){
-  message.textContent="Erro ao enviar: "+error.message;
-  return;
- }
-
- message.textContent="E-mail enviado! Confira sua caixa de entrada e siga o link para recuperar sua senha.";
-  }
-
-const isRecoveryLink =
- window.location.hash.includes("type=recovery") ||
- window.location.search.includes("type=recovery");
-
-supabaseClient.auth.getSession().then(({data,error})=>{
- if(isRecoveryLink){
-  showLogin();
- }else if(!error&&data.session){
-  showApplication();
- }else{
-  showLogin();
- }
-});
-
-supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"){
-  showLogin();
-  document.getElementById("newPasswordBox").classList.remove("hidden");
-  document.getElementById("authMessage").textContent="Crie sua nova senha.";
- }else if(session){
-  showApplication();
- }else if(event==="SIGNED_OUT"){
-  showLogin();
- }
-});
-
+ async function logoutUser(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error)return alert("Erro ao sair: "+error.message);
+ $("application").classList.add("hidden");$("navigation").classList.add("hidden");$("login").classList.remove("hidden");
+}
+  async function showApplication(){
+ $("login").classList.add("hidden");$("application").classList.remove("hidden");$("navigation").classList.remove("hidden");
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ $("accountEmail").value=user?.email||"";
+ showPage("home");await Promise.all([loadHistoryFromSupabase(),loadGenerationStatus(),loadPlayerProfiles(),loadMySubscription()]);
+}
 function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- window.scrollTo(0,0);
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="generator")loadGenerationStatus();
+ if(id==="history")loadHistoryFromSupabase();
+ if(id==="profiles")loadPlayerProfiles();
+}
+async function loadGenerationStatus(){
+ const area=$("generationStatus");if(area)area.textContent="Consultando limites da sua conta...";
+ const {data,error}=await supabaseClient.rpc("get_my_plan_status");
+ if(error){if(area)area.textContent="Não foi possível consultar os limites. Verifique a função get_my_plan_status no Supabase.";return}
+ const s=Array.isArray(data)?data[0]:data;
+ if(!s){if(area)area.textContent="Plano não identificado.";return}
+ const plan=String(s.current_plan||"free").replaceAll("_"," ").toUpperCase();
+ const limit=Number(s.daily_limit??3),used=Number(s.generations_used??0);
+ const remaining=limit<0?"Ilimitado":Math.max(0,limit-used);
+ $("planBadge").textContent="PLANO "+plan;$("homePlan").textContent=plan;$("homeRemaining").textContent=remaining;
+ if(area)area.textContent="Plano: "+plan+" • Gerações hoje: "+(limit<0?used+" usadas":used+"/"+limit)+" • Restantes: "+remaining+" • Salvamentos: "+(s.saved_count??"—")+"/"+(Number(s.saved_limit)<0?"ilimitado":s.saved_limit??"—");
 }
 
-document.querySelectorAll("[data-group]").forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll('[data-group="'+btn.dataset.group+'"]').forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
- };
-});
+  async function loadMySubscription(){
+ const plan=$("subscriptionPlan");
+ const status=$("subscriptionStatus");
+ const period=$("subscriptionPeriod");
+ const dates=$("subscriptionDates");
 
-function bind(id,out,suffix=""){
- const el=document.getElementById(id);
- el.oninput=()=>document.getElementById(out).textContent=el.value+suffix;
-}
-bind("intensity","intensityOut");
-bind("control","controlOut");
-bind("drag","dragOut");
-bind("dpi","dpiOut");
-bind("buttonSize","buttonOut","%");
+ if(!plan||!status||!period||!dates)return;
 
-function generate(){
- const game=document.querySelector('[data-group="game"].active').textContent;
- const style=document.querySelector('[data-group="style"].active').textContent;
- const intensity=+document.getElementById("intensity").value;
- const control=+document.getElementById("control").value;
- const drag=+document.getElementById("drag").value;
- const dpi=+document.getElementById("dpi").value;
- const button=+document.getElementById("buttonSize").value;
- const base=style.includes("CAPA")?[190,185,178,165,105,75]:
- style.includes("PRECISÃO")?[165,155,145,130,85,65]:
- [195,190,185,175,115,85];
- const names=["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"];
- const values=base.map((v,i)=>Math.max(0,Math.min(200,Math.round(v+(intensity-50)*.35+(control-50)*.25+(i===5?(drag-50)*.2:0)))));
- currentConfig={game,style,device:document.getElementById("device").value,fingers:document.getElementById("fingers").value,dpi,button,values,names,date:new Date().toLocaleString("pt-BR")};
- const area=document.getElementById("generatedValues");
- area.innerHTML="";
- names.forEach((name,i)=>{
-  const row=document.createElement("div");
-  row.className="resultrow";
-  const a=document.createElement("span");a.textContent=name;
-  const b=document.createElement("strong");b.textContent=values[i];
-  row.append(a,b);area.append(row);
- });
- document.getElementById("generated").classList.remove("hidden");
-}
+ plan.textContent="Consultando assinatura...";
+ status.textContent="Status: consultando...";
+ period.textContent="Duração: —";
+ dates.textContent="Validade: —";
 
-async function saveGeneration(){
- if(!currentConfig)return alert("Gere uma sensibilidade primeiro.");
-
- const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
- if(userError || !user){
-  return alert("Faça login para salvar sua sensibilidade.");
- }
-
- const {error}=await supabaseClient
-  .from("sensitivities")
-  .insert({
-   user_id:user.id,
-   game:currentConfig.game,
-   device:currentConfig.device,
-   style:currentConfig.style,
-   values:currentConfig.values,
-   dpi:currentConfig.dpi,
-   button_size:currentConfig.button,
-   rating:"",
-   fingers:currentConfig.fingers
-  });
+ const {data,error}=await supabaseClient.rpc("get_my_subscription");
 
  if(error){
+  plan.textContent="Não foi possível consultar a assinatura.";
+  status.textContent="Status: erro na consulta";
   console.error(error);
-  return alert("Erro ao salvar no banco: "+error.message);
+  return;
  }
 
- await loadHistoryFromSupabase();
+ const s=Array.isArray(data)?data[0]:data;
 
- alert("Sensibilidade salva na sua conta!");
+ if(!s){
+  plan.textContent="Plano: nenhuma assinatura cadastrada";
+  status.textContent="Status: sem assinatura";
+  return;
+ }
+
+ const formatDate=value=>{
+  if(!value)return "—";
+  const date=new Date(value);
+  return isNaN(date)?"—":date.toLocaleDateString("pt-BR");
+ };
+
+ plan.textContent="Plano: "+(s.plan||"—");
+ status.textContent="Status: "+(s.status||"—");
+ period.textContent="Duração: "+(s.billing_period||"—");
+ dates.textContent="Início: "+formatDate(s.started_at)+" • Validade: "+formatDate(s.expires_at);
+  }
+function clamp(n,min,max){return Math.max(min,Math.min(max,Math.round(n)))}
+async function generate(){
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+ if(userError||!user)return alert("Faça login para gerar uma configuração.");
+ const {data:quota,error:quotaError}=await supabaseClient.rpc("use_generation");
+ if(quotaError)return alert("Não foi possível validar seu limite: "+quotaError.message);
+ if(quota===false||(Array.isArray(quota)&&quota[0]?.allowed===false))return alert("Você atingiu seu limite de gerações.");
+ const game=selected("game"),style=selected("style");
+ const intensity=+$("intensity").value,control=+$("control").value,drag=+$("drag").value,dpi=+$("dpi").value,button=+$("buttonSize").value;
+ const base=style==="CAPA"?[190,185,178,165,105,75]:style==="PRECISÃO"?[165,155,145,130,85,65]:style==="RASTREIO"?[180,175,170,155,100,70]:[178,175,168,155,100,70];
+ const names=["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"];
+ const device=$("device").value.trim()||$("brand").value;
+ const adjustment=(intensity-50)*.20+(drag-50)*.12-(control-50)*.10+(dpi-469)*.035+(button-51)*.12;
+ const values=base.map((v,i)=>clamp(v+adjustment*(i<2?1:i<4?.75:.45),i===5?40:50,200));
+ currentConfig={game,style,device,fps:$("fps").value,fingers:$("fingers").value,dpi,button,values,names,date:new Date().toLocaleString("pt-BR")};
+ $("generatedTitle").textContent=style+" • "+device;$("generatedValues").innerHTML="";
+ names.forEach((name,i)=>{const row=document.createElement("div");row.className="resultrow";const a=document.createElement("span");a.textContent=name;const b=document.createElement("strong");b.textContent=values[i];row.append(a,b);$("generatedValues").append(row)});
+ $("generatedMeta").textContent=game+" • "+device+" • "+$("fps").value+" FPS • "+$("fingers").value+" dedos • DPI "+dpi+" • Botão "+button+"%. Sugestão algorítmica, não IA conectada.";
+ $("generated").classList.remove("hidden");await loadGenerationStatus();
 }
-
 function copyGeneration(){
- if(!currentConfig)return;
- const text="POCO SENSI AI\n"+currentConfig.game+"\n"+
- currentConfig.names.map((n,i)=>n+": "+currentConfig.values[i]).join("\n")+
- "\nDPI: "+currentConfig.dpi+"\nBotão: "+currentConfig.button+"%";
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
- }else{alert("A cópia não está disponível neste navegador.");}
+ if(!currentConfig)return alert("Gere uma configuração primeiro.");
+ const text="POCO SENSI AI\n"+currentConfig.game+"\n"+currentConfig.names.map((n,i)=>n+": "+currentConfig.values[i]).join("\n")+"\nDPI: "+currentConfig.dpi+"\nBotão: "+currentConfig.button+"%";
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
+ else alert("A cópia não está disponível neste navegador.");
 }
-
+  async function saveGeneration(){
+ if(!currentConfig)return alert("Gere uma configuração primeiro.");
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+ if(userError||!user)return alert("Faça login para salvar.");
+ const {error}=await supabaseClient.from("sensitivities").insert({user_id:user.id,game:currentConfig.game,device:currentConfig.device,style:currentConfig.style,values:currentConfig.values,dpi:currentConfig.dpi,button_size:currentConfig.button,rating:"",fingers:currentConfig.fingers});
+ if(error)return alert("Erro ao salvar: "+error.message);
+ await loadHistoryFromSupabase();alert("Sensibilidade salva no seu histórico.");
+}
+async function loadHistoryFromSupabase(){
+ const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
+ const {data,error}=await supabaseClient.from("sensitivities").select("id,game,device,style,values,dpi,button_size,rating,fingers,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){$("historyList").textContent="Não foi possível carregar o histórico: "+error.message;return}
+ historyItems=(data||[]).map(x=>({...x,date:new Date(x.created_at).toLocaleString("pt-BR")}));
+ renderHistory();
+}
 function renderHistory(){
- const list=document.getElementById("historyList");
- list.innerHTML="";
- if(!historyItems.length){list.textContent="Nenhuma configuração salva.";return;}
+ const list=$("historyList");list.innerHTML="";
+ if(!historyItems.length){list.textContent="Nenhuma configuração salva.";return}
  historyItems.forEach(item=>{
   const card=document.createElement("div");card.className="historyitem";
-  const title=document.createElement("strong");title.textContent="Sensibilidade #"+item.id.toString().slice(-5);
+  const title=document.createElement("strong");title.textContent="Sensibilidade #"+String(item.id).slice(-5);
   const info=document.createElement("p");info.textContent=item.game+" • "+item.device+" • "+item.date;
   const values=document.createElement("p");values.textContent="Geral "+item.values[0]+" • Red Dot "+item.values[1]+" • 2x "+item.values[2];
   const rating=document.createElement("div");rating.className="rating";
-  ["ÓTIMA","BOA","RUIM"].forEach(label=>{
-   const b=document.createElement("button");b.textContent=label;
-   b.classList.toggle("selected",item.rating===label);
-   b.onclick=()=>rateItem(item.id,label);rating.append(b);
-  });
+  ["ÓTIMA","BOA","RUIM"].forEach(label=>{const b=document.createElement("button");b.textContent=label;b.classList.toggle("selected",item.rating===label);b.onclick=()=>rateItem(item.id,label);rating.append(b)});
   card.append(title,info,values,rating);
-  if(item.rating==="RUIM"){
-   const del=document.createElement("button");del.className="danger";del.textContent="EXCLUIR DO HISTÓRICO";
-   del.onclick=()=>deleteItem(item.id);card.append(del);
-  }
-  if(item.rating==="ÓTIMA"){
-   const use=document.createElement("button");use.className="secondary";use.textContent="USAR NOVAMENTE";
-   use.onclick=()=>{currentConfig={...item};showPage("generator");alert("Configuração selecionada.");};
-   card.append(use);
-  }
+  if(item.rating==="RUIM"){const del=document.createElement("button");del.className="danger";del.textContent="EXCLUIR DO HISTÓRICO";del.onclick=()=>deleteItem(item.id);card.append(del)}
+  if(item.rating==="ÓTIMA"){const use=document.createElement("button");use.className="secondary";use.textContent="USAR NOVAMENTE";use.onclick=()=>{currentConfig={game:item.game,device:item.device,style:item.style,dpi:item.dpi,button:item.button_size,values:item.values,names:["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"],fingers:item.fingers};showPage("generator");$("generated").classList.remove("hidden");$("generatedValues").innerHTML="";currentConfig.names.forEach((n,i)=>{const r=document.createElement("div");r.className="resultrow";r.textContent=n+" — "+item.values[i];$("generatedValues").append(r)});};card.append(use)}
   list.append(card);
  });
 }
-
 async function rateItem(id,rating){
- const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
- if(userError || !user){
-  return alert("Faça login para avaliar.");
- }
-
- const {error}=await supabaseClient
-  .from("sensitivities")
-  .update({rating})
-  .eq("id",id)
-  .eq("user_id",user.id);
-
- if(error){
-  console.error(error);
-  return alert("Erro ao salvar avaliação: "+error.message);
- }
-
+ const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return alert("Faça login para avaliar.");
+ const {error}=await supabaseClient.from("sensitivities").update({rating}).eq("id",id).eq("user_id",user.id);
+ if(error)return alert("Erro ao avaliar: "+error.message);
  await loadHistoryFromSupabase();
 }
-
-  async function deleteItem(id){
- const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
- if(userError || !user){
-  return alert("Faça login para excluir.");
- }
-
- if(!confirm("Deseja excluir esta sensibilidade permanentemente?"))return;
-
- const {error}=await supabaseClient
-  .from("sensitivities")
-  .delete()
-  .eq("id",id)
-  .eq("user_id",user.id);
-
- if(error){
-  console.error(error);
-  return alert("Erro ao excluir: "+error.message);
- }
-
- await loadHistoryFromSupabase();
- alert("Sensibilidade excluída!");
+async function deleteItem(id){
+ if(!confirm("Excluir esta sensibilidade do histórico?"))return;
+ const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return alert("Faça login.");
+ const {error}=await supabaseClient.from("sensitivities").delete().eq("id",id).eq("user_id",user.id);
+ if(error)return alert("Erro ao excluir: "+error.message);
+ await loadHistoryFromSupabase();alert("Sensibilidade excluída.");
+}
+  async function savePlayerProfile(){
+ const name=$("profileName").value.trim(),device=$("profileDevice").value.trim();
+ if(!name||!device)return message("profileMessage","Preencha o nome do perfil e o aparelho.");
+ const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return message("profileMessage","Faça login.");
+ const {error}=await supabaseClient.from("player_profiles").insert({user_id:user.id,name,device});
+ if(error)return message("profileMessage","Não foi possível salvar. Verifique se a tabela player_profiles existe e as políticas RLS estão ativas.");
+ $("profileName").value="";$("profileDevice").value="";message("profileMessage","Perfil salvo.");await loadPlayerProfiles();
+}
+async function loadPlayerProfiles(){
+ const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
+ const area=$("profileList");if(!area)return;
+  const {data,error}=await supabaseClient.from("player_profiles").select("id,name,device,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){area.textContent="Perfis indisponíveis. Confirme a tabela player_profiles e suas políticas RLS.";return}
+ playerProfiles=data||[];area.innerHTML="";
+ if(!playerProfiles.length){area.textContent="Nenhum perfil cadastrado.";return}
+ playerProfiles.forEach(p=>{const c=document.createElement("div");c.className="card";const h=document.createElement("strong");h.textContent=p.name;const t=document.createElement("p");t.className="sub";t.textContent=p.device;c.append(h,t);area.append(c)});
+}
+function showPurchaseInfo(plan){
+ const plans={
+  "PREMIUM START":{
+   name:"PREMIUM START",
+   weekly:"R$ 3,99",
+   monthly:"R$ 9,90",
+   annual:"R$ 59,90",
+   benefits:[
+    "15 gerações por dia",
+    "30 configurações salvas",
+    "Até 3 perfis de jogador"
+   ]
+  },
+  "PREMIUM PRO":{
+   name:"PREMIUM PRO",
+   weekly:"R$ 6,99",
+   monthly:"R$ 16,90",
+   annual:"R$ 99,90",
+   benefits:[
+    "Gerações ilimitadas",
+    "Até 100 configurações salvas",
+    "Até 5 perfis de jogador"
+   ]
+  },
+  "PREMIUM ULTRA AI":{
+   name:"PREMIUM ULTRA AI",
+   weekly:"R$ 11,99",
+   monthly:"R$ 29,90",
+   annual:"R$ 179,90",
+   benefits:[
+    "Gerações ilimitadas",
+    "Configurações salvas ilimitadas",
+    "Perfis ilimitados",
+    "Recursos de IA quando conectados"
+   ]
   }
+ };
 
-function analyze(){
- const selected=document.querySelector('input[name="feedback"]:checked');
- if(!selected)return alert("Selecione o resultado do seu teste.");
- const type=selected.value;
- let recommendation="";
+ const selected=plans[plan.toUpperCase()];
+ if(!selected)return;
+   
+  let selectedDuration="Semanal";
+ let selectedPrice=selected.weekly;
+
+  const benefits=selected.benefits
+  .map(item=>`<p>✓ ${item}</p>`)
+  .join("");
+
+ $("purchaseInfo").innerHTML=`
+  <h3>${selected.name}</h3>
+  <p><strong>ESCOLHA A DURAÇÃO</strong></p>
+
+  <select onchange="
+   selectedDuration=this.options[this.selectedIndex].text;
+   selectedPrice=this.value;
+   document.getElementById('planPrice').textContent=selectedPrice;
+  ">
+   <option value="${selected.weekly}">Semanal</option>
+   <option value="${selected.monthly}">Mensal</option>
+   <option value="${selected.annual}">Anual</option>
+  </select>
+
+  <h2 id="planPrice">${selected.weekly}</h2>
+
+  <p><strong>BENEFÍCIOS</strong></p>
+  ${benefits}
+
+  <button class="btn" disabled>
+   ASSINATURA AINDA INDISPONÍVEL
+  </button>
+
+  <p class="sub">
+   Nenhuma cobrança é realizada nesta versão.
+  </p>
+ `;
+}
+
+  function analyze(){
+ const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
+ if(!selectedFeedback)return alert("Selecione o resultado do seu teste.");
+ const type=selectedFeedback.value;let recommendation="";
  if(type==="passando da cabeça")recommendation="Experimente reduzir gradualmente a sensibilidade Geral e Red Dot.";
  if(type==="puxada lenta")recommendation="Experimente aumentar um pouco a Geral e testar novamente.";
  if(type==="puxada rápida")recommendation="Experimente reduzir a Geral e avaliar o controle do arrasto.";
- if(type==="recuo difícil")recommendation="Teste ajustes nas miras 2x e 4x separadamente.";
- if(type==="puxando para o peito")recommendation="Experimente ajustar a Geral e Red Dot em pequenos passos.";
+ if(type==="recuo difícil")recommendation="Treine o controle e faça pequenos ajustes nas miras 2x e 4x.";
+ if(type==="puxando para o peito")recommendation="Experimente ajustar Geral e Red Dot em pequenos passos.";
  if(type==="perfeita")recommendation="Excelente! Salve esta configuração como ÓTIMA no histórico.";
- const box=document.getElementById("analysis");
- box.classList.remove("hidden");box.innerHTML="";
- const heading=document.createElement("h3");heading.style.color="#c39aff";heading.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
+ const box=$("analysis");box.classList.remove("hidden");box.innerHTML="";
+ const h=document.createElement("h3");h.style.color="#d4adff";h.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
  const p=document.createElement("p");p.className="sub";p.textContent=recommendation;
- const disclaimer=document.createElement("p");disclaimer.className="note";
- disclaimer.textContent="Sugestão inicial baseada no seu feedback. A análise por IA conectada será implementada posteriormente.";
- box.append(heading,p,disclaimer);
+ const note=document.createElement("p");note.className="note";note.textContent="Sugestão inicial baseada no seu feedback. A análise não lê a mira dentro do Free Fire e ainda não usa IA conectada.";
+ box.append(h,p,note);
 }
-</script>
+let dragStart=null;
+ function resetDragTest(){
+ $("dragPoint").style.left="10%";$("dragPoint").style.top="78%";
+ $("testResult").textContent="Toque no ponto colorido e arraste até o alvo.";
+}
+  (function setupDragTest(){
+ const area=$("testArea"),point=$("dragPoint"),target=$("target");if(!area)return;
+ point.addEventListener("pointerdown",e=>{dragStart={x:e.clientX,y:e.clientY};point.setPointerCapture(e.pointerId)});
+ point.addEventListener("pointermove",e=>{if(!dragStart)return;const r=area.getBoundingClientRect();point.style.left=Math.max(0,Math.min(92,(e.clientX-r.left-14)/r.width*100))+"%";point.style.top=Math.max(0,Math.min(86,(e.clientY-r.top-14)/r.height*100))+"%"});
+ point.addEventListener("pointerup",()=>{if(!dragStart)return;const a=point.getBoundingClientRect(),b=target.getBoundingClientRect();const d=Math.hypot((a.left+a.width/2)-(b.left+b.width/2),(a.top+a.height/2)-(b.top+b.height/2));$("testResult").textContent=d<32?"Alvo atingido! Seu arrasto chegou perto do alvo.":"Distância do alvo: "+Math.round(d)+" px. Tente novamente com um movimento controlado.";dragStart=null});
+})();
+(async function init(){
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(location.hash.includes("type=recovery"))$("newPasswordBox").classList.remove("hidden");
+ if(session)await showApplication();
+ supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+  if(event==="PASSWORD_RECOVERY")$("newPasswordBox").classList.remove("hidden");
+  if(session&&$("application").classList.contains("hidden"))await showApplication();
+  if(!session){$("application").classList.add("hidden");$("navigation").classList.add("hidden");$("login").classList.remove("hidden")}
+ });
+})();
+  </script>
 </body>
 </html>
