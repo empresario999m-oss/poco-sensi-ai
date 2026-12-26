@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -249,7 +248,43 @@ function saveHistory(){
  }catch(error){
   console.error("Erro ao salvar histórico:",error);
  }
-}
+} 
+  async function loadHistoryFromSupabase(){
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+
+ if(userError || !user){
+  console.error("Usuário não encontrado:",userError);
+  return;
+ }
+
+ const {data,error}=await supabaseClient
+  .from("sensitivities")
+  .select("id,game,device,style,values,dpi,button_size,rating,fingers,created_at")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error("Erro ao carregar histórico:",error);
+  return;
+ }
+
+ historyItems=(data || []).map(row=>({
+  id:row.id,
+  game:row.game,
+  device:row.device,
+  style:row.style,
+  values:Array.isArray(row.values)?row.values:[],
+  dpi:row.dpi,
+  button:row.button_size,
+  rating:row.rating || "",
+  fingers:row.fingers,
+  date:row.created_at
+   ? new Date(row.created_at).toLocaleString("pt-BR")
+   : ""
+ }));
+
+ renderHistory();
+  }
 
 loadHistory();
 
@@ -258,6 +293,7 @@ function showApplication(){
  document.getElementById("application").classList.remove("hidden");
  document.getElementById("navigation").classList.remove("hidden");
  showPage("home");
+ loadHistoryFromSupabase();
 }
 
 function showLogin(){
@@ -426,12 +462,6 @@ async function saveGeneration(){
   return alert("Faça login para salvar sua sensibilidade.");
  }
 
- const item={
-  ...currentConfig,
-  id:Date.now(),
-  rating:""
- };
-
  const {error}=await supabaseClient
   .from("sensitivities")
   .insert({
@@ -451,9 +481,7 @@ async function saveGeneration(){
   return alert("Erro ao salvar no banco: "+error.message);
  }
 
- historyItems.unshift(item);
- saveHistory();
- renderHistory();
+ await loadHistoryFromSupabase();
 
  alert("Sensibilidade salva na sua conta!");
 }
@@ -497,14 +525,50 @@ function renderHistory(){
  });
 }
 
-function rateItem(id,rating){
- const item=historyItems.find(x=>x.id===id);
- if(!item)return;
+async function rateItem(id,rating){
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
 
- item.rating=rating;
- saveHistory();
- renderHistory();
+ if(userError || !user){
+  return alert("Faça login para avaliar.");
+ }
+
+ const {error}=await supabaseClient
+  .from("sensitivities")
+  .update({rating})
+  .eq("id",id)
+  .eq("user_id",user.id);
+
+ if(error){
+  console.error(error);
+  return alert("Erro ao salvar avaliação: "+error.message);
+ }
+
+ await loadHistoryFromSupabase();
 }
+
+  async function deleteItem(id){
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+
+ if(userError || !user){
+  return alert("Faça login para excluir.");
+ }
+
+ if(!confirm("Deseja excluir esta sensibilidade permanentemente?"))return;
+
+ const {error}=await supabaseClient
+  .from("sensitivities")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",user.id);
+
+ if(error){
+  console.error(error);
+  return alert("Erro ao excluir: "+error.message);
+ }
+
+ await loadHistoryFromSupabase();
+ alert("Sensibilidade excluída!");
+  }
 
 function analyze(){
  const selected=document.querySelector('input[name="feedback"]:checked');
