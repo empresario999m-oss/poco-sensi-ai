@@ -92,6 +92,12 @@ textarea{resize:vertical;min-height:85px}
     <input id="password" type="password" placeholder="Sua senha">
    </div>
    <button class="primary" onclick="loginUser()">ENTRAR</button>
+  <button class="secondary" onclick="resetPassword()">ESQUECI MINHA SENHA</button>
+    <div id="newPasswordBox" class="card hidden">
+  <h3>CRIAR NOVA SENHA</h3>
+  <input type="password" id="newPassword" placeholder="Digite sua nova senha">
+  <button onclick="updateRecoveredPassword()">SALVAR NOVA SENHA</button>
+    </div>
    <button class="secondary" onclick="registerUser()">CRIAR MINHA CONTA</button>
    <p id="authMessage" class="note">Sua conta será protegida pelo Supabase Auth.</p>
   </div>
@@ -288,15 +294,77 @@ async function logoutUser(){
  await supabaseClient.auth.signOut();
  showLogin();
 }
+async function updateRecoveredPassword(){
+ const password=document.getElementById("newPassword").value;
+ const message=document.getElementById("authMessage");
+
+ if(password.length<8){
+  message.textContent="A nova senha precisa ter pelo menos 8 caracteres.";
+  return;
+ }
+
+ message.textContent="Salvando nova senha...";
+
+ const {error}=await supabaseClient.auth.updateUser({
+  password:password
+ });
+
+ if(error){
+  message.textContent="Erro ao atualizar senha: "+error.message;
+  return;
+ }
+
+ document.getElementById("newPassword").value="";
+ document.getElementById("newPasswordBox").classList.add("hidden");
+ message.textContent="Senha atualizada com sucesso! Agora você pode entrar.";
+}
+  async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+ const message=document.getElementById("authMessage");
+
+ if(!email){
+  message.textContent="Digite seu e-mail antes de solicitar a recuperação.";
+  return;
+ }
+
+ message.textContent="Enviando e-mail de recuperação...";
+
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://empresario999m-oss.github.io/poco-sensi-ai/"
+ });
+
+ if(error){
+  message.textContent="Erro ao enviar: "+error.message;
+  return;
+ }
+
+ message.textContent="E-mail enviado! Confira sua caixa de entrada e siga o link para recuperar sua senha.";
+  }
+
+const isRecoveryLink =
+ window.location.hash.includes("type=recovery") ||
+ window.location.search.includes("type=recovery");
 
 supabaseClient.auth.getSession().then(({data,error})=>{
- if(!error&&data.session)showApplication();
- else showLogin();
+ if(isRecoveryLink){
+  showLogin();
+ }else if(!error&&data.session){
+  showApplication();
+ }else{
+  showLogin();
+ }
 });
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(session)showApplication();
- else if(event==="SIGNED_OUT")showLogin();
+ if(event==="PASSWORD_RECOVERY"){
+  showLogin();
+  document.getElementById("newPasswordBox").classList.remove("hidden");
+  document.getElementById("authMessage").textContent="Crie sua nova senha.";
+ }else if(session){
+  showApplication();
+ }else if(event==="SIGNED_OUT"){
+  showLogin();
+ }
 });
 
 function showPage(id){
