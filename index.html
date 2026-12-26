@@ -417,8 +417,14 @@ function generate(){
  document.getElementById("generated").classList.remove("hidden");
 }
 
-function saveGeneration(){
+async function saveGeneration(){
  if(!currentConfig)return alert("Gere uma sensibilidade primeiro.");
+
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+
+ if(userError || !user){
+  return alert("Faça login para salvar sua sensibilidade.");
+ }
 
  const item={
   ...currentConfig,
@@ -426,11 +432,30 @@ function saveGeneration(){
   rating:""
  };
 
+ const {error}=await supabaseClient
+  .from("sensitivities")
+  .insert({
+   user_id:user.id,
+   game:currentConfig.game,
+   device:currentConfig.device,
+   style:currentConfig.style,
+   values:currentConfig.values,
+   dpi:currentConfig.dpi,
+   button_size:currentConfig.button,
+   rating:"",
+   fingers:currentConfig.fingers
+  });
+
+ if(error){
+  console.error(error);
+  return alert("Erro ao salvar no banco: "+error.message);
+ }
+
  historyItems.unshift(item);
  saveHistory();
  renderHistory();
 
- alert("Configuração salva permanentemente no histórico!");
+ alert("Sensibilidade salva na sua conta!");
 }
 
 function copyGeneration(){
