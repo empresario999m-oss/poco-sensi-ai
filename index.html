@@ -280,7 +280,7 @@ margin:12px 0;
   <p class="tiny" style="text-align:center">POCO SENSI AI • Acesso protegido por autenticação.</p>
  </div>
 </section>
-<div id="application" class="app hidden">
+< id="application" class="app hidden">
  <header class="top"><div class="brand"><div class="logo">P</div><div><h2>POCO <span>SENSI AI</span></h2><small>ADVANCED AIM LAB</small></div></div><div class="status" id="planBadge">PLANO FREE</div></header>
 
  <section id="home" class="page active">
@@ -343,39 +343,91 @@ margin:12px 0;
 
  <section id="history" class="page"><h2 class="titleline">Meu histórico</h2><p class="sub">Configurações salvas na sua conta.</p><div id="historyList" class="card"><p class="sub">Carregando histórico...</p></div></section>
 
- <section id="profiles" class="page"><h2 class="titleline">Perfis de jogador</h2><p class="sub">Organize configurações para diferentes estilos ou aparelhos.</p>
-  <div class="card"><div class="field"><label>NOME DO PERFIL</label><input id="profileName" type="text" placeholder="Ex.: Principal / Ranqueada"></div><div class="field"><label>APARELHO</label><input id="profileDevice" type="text" placeholder="Modelo do aparelho"></div><button class="primary" onclick="savePlayerProfile()">SALVAR PERFIL</button><p id="profileMessage" class="note"></p></div>
-  <div id="profileList"></div>
- </section>
+ 
+<section id="profiles" class="page">
+  <h2 class="titleline">Perfis de jogador</h2>
+  <p class="sub">Organize configurações para diferentes estilos ou aparelhos.</p>
 
- <section id="premium" class="page"><h2 class="titleline">Planos Premium</h2><p class="sub">Escolha o plano que combina com sua evolução. Os valores abaixo são informativos; a compra ainda precisa ser conectada a um provedor de pagamento e validada no servidor.</p>
-  <div class="card plan"><span class="pill">PARA COMEÇAR</span><h3 style="margin-top:12px">PREMIUM START</h3><div class="price">R$ 9,90 <small style="font-size:11px">/ mês</small></div><p class="sub">15 gerações por dia • 30 configurações salvas • 3 perfis</p><p class="tiny">Semanal R$ 3,99 • Mensal R$ 9,90 • Anual R$ 59,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Start')">VER OPÇÕES</button></div>
-  <div class="card plan"><span class="pill">MAIS RECURSOS</span><h3 style="margin-top:12px">PREMIUM PRO</h3><div class="price">R$ 16,90 <small style="font-size:11px">/ mês</small></div><p class="sub">Gerações ilimitadas • 100 configurações salvas • 5 perfis</p><p class="tiny">Semanal R$ 6,99 • Mensal R$ 16,90 • Anual R$ 99,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Pro')">VER OPÇÕES</button></div>
-  <div class="card plan"><span class="pill gold">EXPERIÊNCIA COMPLETA</span><h3 style="margin-top:12px">PREMIUM ULTRA AI</h3><div class="price">R$ 29,90 <small style="font-size:11px">/ mês</small></div><p class="sub">Gerações, salvamentos e perfis ilimitados. Recursos de IA quando o serviço seguro estiver conectado.</p><p class="tiny">Semanal R$ 11,99 • Mensal R$ 29,90 • Anual R$ 179,90</p><button class="secondary" onclick="showPurchaseInfo('Premium Ultra AI')">VER OPÇÕES</button></div>
   <div class="card">
-  <h3>Detalhes do plano</h3>
-  <div class="sub" id="purchaseInfo">Toque em VER OPÇÕES para conhecer os benefícios e os preços de cada plano. Nenhum pagamento é processado nesta versão.</div>
+    <div class="field">
+      <label>NOME DO PERFIL</label>
+      <input id="profileName" type="text" placeholder="Ex.: Principal / Ranqueada">
+    </div>
+    <div class="field">
+      <label>APARELHO</label>
+      <input id="profileDevice" type="text" placeholder="Modelo do aparelho">
+    </div>
+    <button class="primary" onclick="savePlayerProfile()">SALVAR PERFIL</button>
+    <p id="profileMessage" class="note"></p>
   </div>
- </section>
 
- <section id="account" class="page"><h2 class="titleline">Minha conta</h2><p class="sub">Controles básicos da sua sessão.</p><div class="card"><div class="field"><label>E-MAIL DA CONTA</label><input id="accountEmail" type="email" disabled></div><p class="tiny">A senha não é exibida nem armazenada pelo aplicativo. O Supabase Auth gerencia a autenticação.</p><button class="secondary" onclick="sendPasswordReset()">ENVIAR LINK PARA TROCAR SENHA</button><button class="danger" onclick="logoutUser()">SAIR DA CONTA</button></div>
-   <div class="card">
- <h3>Minha assinatura</h3>
- <p class="sub" id="subscriptionPlan">Consultando assinatura...</p>
- <p class="sub" id="subscriptionStatus">Status: aguardando consulta</p>
- <p class="sub" id="subscriptionPeriod">Duração: —</p>
- <p class="sub" id="subscriptionDates">Validade: —</p>
-   </div>
+  <div id="profileList"></div>
+</section>
 
-<div class="card">
- <h3>Minha assinatura</h3>
- <p class="sub" id="subscriptionPlan">Consultando assinatura...</p>
- <p class="sub" id="subscriptionStatus">Status: aguardando consulta</p>
- <p class="sub" id="subscriptionPeriod">Duração: —</p>
- <p class="sub" id="subscriptionDates">Validade: —</p>
-</div>
+<section id="premium" class="page">
+  <h2 class="titleline">Planos Premium</h2>
+  <p class="sub">Escolha seu plano. O pagamento é único, sem renovação automática. O acesso termina na data de validade.</p>
 
-<div class="card"><h3>Privacidade e segurança</h3> class="sub">Nunca compartilhe sua senha, códigos de recuperação ou dados de pagamento. A proteção dos registros depende também das políticas RLS e da validação do servidor.</></div></section>
+  <div class="card plan">
+    <span class="pill">PARA COMEÇAR</span>
+    <h3 style="margin-top:12px">PREMIUM START</h3>
+    <div class="price">R$ 9,90 <small style="font-size:11px">/ mês</small></div>
+    <p class="sub">15 gerações por dia • 30 configurações salvas • 3 perfis</p>
+    <p class="tiny">Semanal R$ 3,99 • Mensal R$ 9,90 • Anual R$ 59,90</p>
+    <button class="secondary" onclick="showPurchaseInfo('Premium Start')">VER OPÇÕES</button>
+  </div>
+
+  <div class="card plan">
+    <span class="pill">MAIS RECURSOS</span>
+    <h3 style="margin-top:12px">PREMIUM PRO</h3>
+    <div class="price">R$ 16,90 <small style="font-size:11px">/ mês</small></div>
+    <p class="sub">Gerações ilimitadas • 100 configurações salvas • 5 perfis</p>
+    <p class="tiny">Semanal R$ 6,99 • Mensal R$ 16,90 • Anual R$ 99,90</p>
+    <button class="secondary" onclick="showPurchaseInfo('Premium Pro')">VER OPÇÕES</button>
+  </div>
+
+  <div class="card plan">
+    <span class="pill gold">EXPERIÊNCIA COMPLETA</span>
+    <h3 style="margin-top:12px">PREMIUM ULTRA AI</h3>
+    <div class="price">R$ 29,90 <small style="font-size:11px">/ mês</small></div>
+    <p class="sub">Gerações, salvamentos e perfis ilimitados. Recursos de IA quando o serviço seguro estiver conectado.</p>
+    <p class="tiny">Semanal R$ 11,99 • Mensal R$ 29,90 • Anual R$ 179,90</p>
+    <button class="secondary" onclick="showPurchaseInfo('Premium Ultra AI')">VER OPÇÕES</button>
+  </div>
+
+  <div class="card">
+    <h3>Detalhes do plano</h3>
+    <div class="sub" id="purchaseInfo">Toque em VER OPÇÕES para conhecer os benefícios e os preços de cada plano.</div>
+  </div>
+</section>
+
+<section id="account" class="page">
+  <h2 class="titleline">Minha conta</h2>
+  <p class="sub">Controles básicos da sua sessão.</p>
+
+  <div class="card">
+    <div class="field">
+      <label>E-MAIL DA CONTA</label>
+      <input id="accountEmail" type="email" disabled>
+    </div>
+    <p class="tiny">A senha não é exibida nem armazenada pelo aplicativo. O Supabase Auth gerencia a autenticação.</p>
+    <button class="secondary" onclick="sendPasswordReset()">ENVIAR LINK PARA TROCAR SENHA</button>
+    <button class="danger" onclick="logoutUser()">SAIR DA CONTA</button>
+  </div>
+
+  <div class="card">
+    <h3>Minha assinatura</h3>
+    <p class="sub" id="subscriptionPlan">Consultando assinatura...</p>
+    <p class="sub" id="subscriptionStatus">Status: aguardando consulta</p>
+    <p class="sub" id="subscriptionPeriod">Duração: —</p>
+    <p class="sub" id="subscriptionDates">Validade: —</p>
+  </div>
+
+  <div class="card">
+    <h3>Privacidade e segurança</h3>
+    <p class="sub">Nunca compartilhe sua senha, códigos de recuperação ou dados de pagamento. A proteção dos registros depende também das políticas RLS e da validação do servidor.</p>
+  </div>
+</section>
 </div>
 
 <nav id="navigation" class="nav hidden">
@@ -445,7 +497,7 @@ async function updateRecoveredPassword(){
  if(error)return alert("Não foi possível atualizar: "+error.message);
  $("newPassword").value="";$("newPasswordBox").classList.add("hidden");alert("Senha atualizada.");
 }
- async function logoutUser(){
+async function logoutUser(){
  const {error}=await supabaseClient.auth.signOut();
  if(error)return alert("Erro ao sair: "+error.message);
  $("application").classList.add("hidden");$("navigation").classList.add("hidden");$("login").classList.remove("hidden");
@@ -476,7 +528,7 @@ async function loadGenerationStatus(){
  $("planBadge").textContent="PLANO "+plan;$("homePlan").textContent=plan;$("homeRemaining").textContent=remaining;
  if(area)area.textContent="Plano: "+plan+" • Gerações hoje: "+(limit<0?used+" usadas":used+"/"+limit)+" • Restantes: "+remaining+" • Salvamentos: "+(s.saved_count??"—")+"/"+(Number(s.saved_limit)<0?"ilimitado":s.saved_limit??"—");
 }
-
+  
   async function loadMySubscription(){
  const plan=$("subscriptionPlan");
  const status=$("subscriptionStatus");
@@ -599,88 +651,147 @@ async function deleteItem(id){
 async function loadPlayerProfiles(){
  const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
  const area=$("profileList");if(!area)return;
-  const {data,error}=await supabaseClient.from("player_profiles").select("id,name,device,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("player_profiles").select("id,name,device,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
  if(error){area.textContent="Perfis indisponíveis. Confirme a tabela player_profiles e suas políticas RLS.";return}
  playerProfiles=data||[];area.innerHTML="";
  if(!playerProfiles.length){area.textContent="Nenhum perfil cadastrado.";return}
  playerProfiles.forEach(p=>{const c=document.createElement("div");c.className="card";const h=document.createElement("strong");h.textContent=p.name;const t=document.createElement("p");t.className="sub";t.textContent=p.device;c.append(h,t);area.append(c)});
 }
-function showPurchaseInfo(plan){
- const plans={
-  "PREMIUM START":{
-   name:"PREMIUM START",
-   weekly:"R$ 3,99",
-   monthly:"R$ 9,90",
-   annual:"R$ 59,90",
-   benefits:[
-    "15 gerações por dia",
-    "30 configurações salvas",
-    "Até 3 perfis de jogador"
-   ]
-  },
-  "PREMIUM PRO":{
-   name:"PREMIUM PRO",
-   weekly:"R$ 6,99",
-   monthly:"R$ 16,90",
-   annual:"R$ 99,90",
-   benefits:[
-    "Gerações ilimitadas",
-    "Até 100 configurações salvas",
-    "Até 5 perfis de jogador"
-   ]
-  },
-  "PREMIUM ULTRA AI":{
-   name:"PREMIUM ULTRA AI",
-   weekly:"R$ 11,99",
-   monthly:"R$ 29,90",
-   annual:"R$ 179,90",
-   benefits:[
-    "Gerações ilimitadas",
-    "Configurações salvas ilimitadas",
-    "Perfis ilimitados",
-    "Recursos de IA quando conectados"
-   ]
+
+async function showPurchaseInfo(plan) {
+  const plans = {
+    "PREMIUM START": {
+      name: "PREMIUM START",
+      weekly: "R$ 3,99",
+      monthly: "R$ 9,90",
+      annual: "R$ 59,90",
+      benefits: [
+        "15 gerações por dia",
+        "30 configurações salvas",
+        "Até 3 perfis de jogador"
+      ]
+    },
+    "PREMIUM PRO": {
+      name: "PREMIUM PRO",
+      weekly: "R$ 6,99",
+      monthly: "R$ 16,90",
+      annual: "R$ 99,90",
+      benefits: [
+        "Gerações ilimitadas",
+        "Até 100 configurações salvas",
+        "Até 5 perfis de jogador"
+      ]
+    },
+    "PREMIUM ULTRA AI": {
+      name: "PREMIUM ULTRA AI",
+      weekly: "R$ 11,99",
+      monthly: "R$ 29,90",
+      annual: "R$ 179,90",
+      benefits: [
+        "Gerações ilimitadas",
+        "Configurações salvas ilimitadas",
+        "Perfis ilimitados",
+        "Recursos de IA quando conectados"
+      ]
+    }
+  };
+
+  const selected = plans[plan.toUpperCase()];
+  if (!selected) return;
+
+  const info = $("purchaseInfo");
+
+  const benefits = selected.benefits
+    .map(item => `<p>✓ ${item}</p>`)
+    .join("");
+
+  info.innerHTML = `
+    <h3>${selected.name}</h3>
+    <p><strong>ESCOLHA A DURAÇÃO</strong></p>
+
+    <select id="purchasePeriod">
+      <option value="semanal">Semanal</option>
+      <option value="mensal">Mensal</option>
+      <option value="anual">Anual</option>
+    </select>
+
+    <h2 id="planPrice">${selected.weekly}</h2>
+
+    <p><strong>BENEFÍCIOS</strong></p>
+    ${benefits}
+
+    <button class="btn" id="buyPlanButton">
+      CONTINUAR PARA PAGAMENTO
+    </button>
+
+    <p class="sub" id="purchaseMessage">
+      Escolha a duração e continue.
+    </p>
+  `;
+
+  const period = document.getElementById("purchasePeriod");
+  const price = document.getElementById("planPrice");
+  const button = document.getElementById("buyPlanButton");
+  const message = document.getElementById("purchaseMessage");
+
+  function updatePrice() {
+    const prices = {
+      semanal: selected.weekly,
+      mensal: selected.monthly,
+      anual: selected.annual
+    };
+
+    price.textContent = prices[period.value];
   }
- };
 
- const selected=plans[plan.toUpperCase()];
- if(!selected)return;
-   
-  let selectedDuration="Semanal";
- let selectedPrice=selected.weekly;
+  period.addEventListener("change", updatePrice);
 
-  const benefits=selected.benefits
-  .map(item=>`<p>✓ ${item}</p>`)
-  .join("");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "AGUARDE...";
+    message.textContent = "Verificando sua conta...";
 
- $("purchaseInfo").innerHTML=`
-  <h3>${selected.name}</h3>
-  <p><strong>ESCOLHA A DURAÇÃO</strong></p>
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
 
-  <select onchange="
-   selectedDuration=this.options[this.selectedIndex].text;
-   selectedPrice=this.value;
-   document.getElementById('planPrice').textContent=selectedPrice;
-  ">
-   <option value="${selected.weekly}">Semanal</option>
-   <option value="${selected.monthly}">Mensal</option>
-   <option value="${selected.annual}">Anual</option>
-  </select>
+      if (sessionError || !sessionData.session) {
+        throw new Error("Entre na sua conta antes de comprar.");
+      }
 
-  <h2 id="planPrice">${selected.weekly}</h2>
+      message.textContent = "Preparando checkout...";
 
-  <p><strong>BENEFÍCIOS</strong></p>
-  ${benefits}
+      const { data, error } =
+        await supabaseClient.functions.invoke("asaas-checkout", {
+          body: {
+            plan: selected.name,
+            period: period.value
+          }
+        });
 
-  <button class="btn" disabled>
-   ASSINATURA AINDA INDISPONÍVEL
-  </button>
+      if (error) {
+        throw new Error("Não foi possível iniciar o pagamento.");
+      }
 
-  <p class="sub">
-   Nenhuma cobrança é realizada nesta versão.
-  </p>
- `;
+      if (!data || !data.success || !data.checkoutUrl) {
+        throw new Error(
+          data?.error || "O checkout não retornou um endereço válido."
+        );
+      }
+
+      message.textContent = "Abrindo pagamento...";
+      window.location.assign(data.checkoutUrl);
+
+    } catch (error) {
+      message.textContent =
+        error.message || "Erro ao iniciar pagamento.";
+
+      button.disabled = false;
+      button.textContent = "TENTAR NOVAMENTE";
+    }
+  });
 }
+
 
   function analyze(){
  const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
@@ -697,9 +808,9 @@ function showPurchaseInfo(plan){
  const p=document.createElement("p");p.className="sub";p.textContent=recommendation;
  const note=document.createElement("p");note.className="note";note.textContent="Sugestão inicial baseada no seu feedback. A análise não lê a mira dentro do Free Fire e ainda não usa IA conectada.";
  box.append(h,p,note);
-}
-let dragStart=null;
- function resetDragTest(){
+  }
+  let dragStart=null;
+function resetDragTest(){
  $("dragPoint").style.left="10%";$("dragPoint").style.top="78%";
  $("testResult").textContent="Toque no ponto colorido e arraste até o alvo.";
 }
