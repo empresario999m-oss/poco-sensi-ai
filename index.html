@@ -1020,22 +1020,67 @@ async function showPurchaseInfo(plan) {
 }
 
 
-  function analyze(){
+  
+  async function analyze(){
+
  const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
- if(!selectedFeedback)return alert("Selecione o resultado do seu teste.");
- const type=selectedFeedback.value;let recommendation="";
- if(type==="passando da cabeça")recommendation="Experimente reduzir gradualmente a sensibilidade Geral e Red Dot.";
- if(type==="puxada lenta")recommendation="Experimente aumentar um pouco a Geral e testar novamente.";
- if(type==="puxada rápida")recommendation="Experimente reduzir a Geral e avaliar o controle do arrasto.";
- if(type==="recuo difícil")recommendation="Treine o controle e faça pequenos ajustes nas miras 2x e 4x.";
- if(type==="puxando para o peito")recommendation="Experimente ajustar Geral e Red Dot em pequenos passos.";
- if(type==="perfeita")recommendation="Excelente! Salve esta configuração como ÓTIMA no histórico.";
- const box=$("analysis");box.classList.remove("hidden");box.innerHTML="";
- const h=document.createElement("h3");h.style.color="#d4adff";h.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
- const p=document.createElement("p");p.className="sub";p.textContent=recommendation;
- const note=document.createElement("p");note.className="note";note.textContent="Sugestão inicial baseada no seu feedback. A análise não lê a mira dentro do Free Fire e ainda não usa IA conectada.";
+
+ if(!selectedFeedback){
+  return alert("Selecione o resultado do seu teste.");
+ }
+
+ const {data:allowed,error}=await supabaseClient.rpc(
+  "can_use_feature",
+  {p_feature_key:"advanced_lab"}
+ );
+
+ if(error){
+  return alert("Não foi possível verificar a autorização. Tente novamente.");
+ }
+
+ if(allowed!==true){
+  return alert("A análise do Laboratório está disponível nos planos Premium Pro e Premium Ultra AI.");
+ }
+
+ const type=selectedFeedback.value;
+ let recommendation="";
+
+ if(type==="passando da cabeça")
+  recommendation="Experimente reduzir gradualmente a sensibilidade Geral e Red Dot.";
+
+ if(type==="puxada muito lenta")
+  recommendation="Experimente aumentar um pouco a Geral e testar novamente.";
+
+ if(type==="puxada muito rápida")
+  recommendation="Experimente reduzir a Geral e avaliar o controle do arrasto.";
+
+ if(type==="recuo difícil")
+  recommendation="Treine o controle e faça pequenos ajustes nas miras 2x e 4x.";
+
+ if(type==="puxando para o peito")
+  recommendation="Experimente ajustar Geral e Red Dot em pequenos passos.";
+
+ if(type==="perfeita")
+  recommendation="Excelente! Salve esta configuração como ÓTIMA no histórico.";
+
+ const box=$("analysis");
+ box.classList.remove("hidden");
+ box.innerHTML="";
+
+ const h=document.createElement("h3");
+ h.style.color="#d4adff";
+ h.textContent="✦ RECOMENDAÇÃO DO SISTEMA";
+
+ const p=document.createElement("p");
+ p.className="sub";
+ p.textContent=recommendation;
+
+ const note=document.createElement("p");
+ note.className="note";
+ note.textContent="Sugestão inicial baseada no seu feedback. A análise não lê a mira dentro do Free Fire e ainda não usa IA conectada.";
+
  box.append(h,p,note);
-}
+  }
 let dragStart=null;
 function resetDragTest(){
  $("dragPoint").style.left="10%";$("dragPoint").style.top="78%";
