@@ -543,15 +543,33 @@ async function logoutUser(){
  $("accountEmail").value=user?.email||"";
  showPage("home");await Promise.all([loadHistoryFromSupabase(),loadGenerationStatus(),loadPlayerProfiles(),loadMySubscription()]);
 }
-function showPage(id){
 
- if(id==="lab" && !hasPlanFeature("advanced_lab")){
-  alert("O Laboratório de mira está disponível nos planos Premium Pro e Premium Ultra AI. Faça upgrade para desbloquear.");
-  return;
+  async function showPage(id){
+
+ if(id==="lab"){
+  const {data:allowed,error}=await supabaseClient.rpc(
+   "can_use_feature",
+   {p_feature_key:"advanced_lab"}
+  );
+
+  if(error){
+   alert("Não foi possível verificar a autorização. Tente novamente.");
+   return;
+  }
+
+  if(allowed!==true){
+   alert("O Laboratório de Mira está disponível nos planos Premium Pro e Premium Ultra AI. Faça upgrade para desbloquear.");
+   return;
+  }
  }
 
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.querySelectorAll(".page").forEach(p=>
+  p.classList.toggle("active",p.id===id)
+ );
+
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===id)
+ );
 
  window.scrollTo({top:0,behavior:"smooth"});
 
@@ -559,6 +577,7 @@ function showPage(id){
  if(id==="history")loadHistoryFromSupabase();
  if(id==="profiles")loadPlayerProfiles();
 }
+
 
 async function loadGenerationStatus(){
  const area=$("generationStatus");
