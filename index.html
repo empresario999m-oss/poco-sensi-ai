@@ -355,10 +355,19 @@ margin:12px 0;
     <h3 id="generatedTitle">Sua sensibilidade</h3>
     <div id="generatedValues"></div>
     <p class="note" id="generatedMeta"></p>
+
     <button class="secondary" onclick="copyGeneration()">COPIAR CONFIGURAÇÃO</button>
     <button class="primary" onclick="saveGeneration()">SALVAR NO HISTÓRICO</button>
     <button class="secondary" onclick="generateAdvancedRecommendations()">VER RECOMENDAÇÕES AVANÇADAS</button>
-  </div>
+</div>
+
+<div id="initialRecommendations" class="card hidden">
+    <div class="eyebrow">✦ SMART RECOMMENDATIONS</div>
+    <h3>Recomendações iniciais</h3>
+    <p class="sub">Orientações básicas para ajustar sua sensibilidade.</p>
+    <div id="initialRecommendationsContent"></div>
+</div>
+
   <div id="advancedRecommendations" class="card hidden">
     <div class="eyebrow">✦ PREMIUM INTELLIGENCE</div>
     <h3>Recomendações avançadas</h3>
@@ -539,7 +548,7 @@ async function sendPasswordReset(){
  const {error}=await supabaseClient.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+location.pathname});
  alert(error?"Erro ao enviar: "+error.message:"Se o endereço estiver ativo, o link de recuperação será enviado.");
 }
-async function updateRecoveredPassword(){
+ async function updateRecoveredPassword(){
  const password=$("newPassword").value;
  if(password.length<8)return alert("Use uma senha com pelo menos 8 caracteres.");
  const {error}=await supabaseClient.auth.updateUser({password});
@@ -575,7 +584,7 @@ async function showPage(id){
    alert("O Laboratório de Mira está disponível nos planos Premium Pro e Premium Ultra AI. Faça upgrade para desbloquear.");
    return;
   }
-    }
+ }
 
  document.querySelectorAll(".page").forEach(p=>
   p.classList.toggle("active",p.id===id)
@@ -640,7 +649,7 @@ async function loadGenerationStatus(){
  }
 
  const featureNames={
-  basic_generator:"Gerador básico de sensibilidade",
+   basic_generator:"Gerador básico de sensibilidade",
   basic_tools:"Ferramentas básicas",
   initial_recommendations:"Recomendações iniciais",
   advanced_recommendations:"Recomendações avançadas",
@@ -657,7 +666,7 @@ async function loadGenerationStatus(){
   early_access:"Acesso antecipado"
  };
 
-  if(featureArea){
+ if(featureArea){
   if(featuresError){
    featureArea.textContent="Não foi possível consultar os recursos.";
   }else if(!features || features.length===0){
@@ -702,7 +711,7 @@ function hasPlanFeature(featureKey){
  period.textContent="Duração: —";
  dates.textContent="Validade: —";
 
-    const {data,error}=await supabaseClient.rpc("get_my_subscription");
+ const {data,error}=await supabaseClient.rpc("get_my_subscription");
 
  if(error){
   plan.textContent="Não foi possível consultar a assinatura.";
@@ -719,7 +728,7 @@ function hasPlanFeature(featureKey){
   return;
  }
 
- const formatDate=value=>{
+  const formatDate=value=>{
   if(!value)return "—";
   const date=new Date(value);
   return isNaN(date)?"—":date.toLocaleDateString("pt-BR");
@@ -734,23 +743,57 @@ function clamp(n,min,max){return Math.max(min,Math.min(max,Math.round(n)))}
 async function generate(){
  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
  if(userError||!user)return alert("Faça login para gerar uma configuração.");
+
  const {data:quota,error:quotaError}=await supabaseClient.rpc("use_generation");
  if(quotaError)return alert("Não foi possível validar seu limite: "+quotaError.message);
  if(quota===false||(Array.isArray(quota)&&quota[0]?.allowed===false))return alert("Você atingiu seu limite de gerações.");
+
  const game=selected("game"),style=selected("style");
- const intensity=+$("intensity").value,control=+$("control").value,drag=+$("drag").value,dpi=+$("dpi").value,button=+$("buttonSize").value;
+ const intensity=+$("intensity").value;
+ const control=+$("control").value;
+ const drag=+$("drag").value;
+ const dpi=+$("dpi").value;
+ const button=+$("buttonSize").value;
+
  const base=style==="CAPA"?[190,185,178,165,105,75]:style==="PRECISÃO"?[165,155,145,130,85,65]:style==="RASTREIO"?[180,175,170,155,100,70]:[178,175,168,155,100,70];
  const names=["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"];
  const device=$("device").value.trim()||$("brand").value;
  const adjustment=(intensity-50)*.20+(drag-50)*.12-(control-50)*.10+(dpi-469)*.035+(button-51)*.12;
  const values=base.map((v,i)=>clamp(v+adjustment*(i<2?1:i<4?.75:.45),i===5?40:50,200));
- currentConfig={game,style,device,fps:$("fps").value,fingers:$("fingers").value,dpi,button,values,names,date:new Date().toLocaleString("pt-BR")};
- $("generatedTitle").textContent=style+" • "+device;$("generatedValues").innerHTML="";
- names.forEach((name,i)=>{const row=document.createElement("div");row.className="resultrow";const a=document.createElement("span");a.textContent=name;const b=document.createElement("strong");b.textContent=values[i];row.append(a,b);$("generatedValues").append(row)});
+
+ currentConfig={
+  game,style,device,
+  fps:$("fps").value,
+  fingers:$("fingers").value,
+  dpi,button,values,names,
+  date:new Date().toLocaleString("pt-BR")
+ };
+
+  $("generatedTitle").textContent=style+" • "+device;
+ $("generatedValues").innerHTML="";
+
+ names.forEach((name,i)=>{
+  const row=document.createElement("div");
+  row.className="resultrow";
+  const a=document.createElement("span");
+  a.textContent=name;
+  const b=document.createElement("strong");
+  b.textContent=values[i];
+  row.append(a,b);
+  $("generatedValues").append(row);
+ });
+
  $("generatedMeta").textContent=game+" • "+device+" • "+$("fps").value+" FPS • "+$("fingers").value+" dedos • DPI "+dpi+" • Botão "+button+"%. Sugestão algorítmica, não IA conectada.";
- $("generated").classList.remove("hidden");await loadGenerationStatus();
+
+ $("generated").classList.remove("hidden");
+ $("initialRecommendations").classList.add("hidden");
+ $("advancedRecommendations").classList.add("hidden");
+
+ generateInitialRecommendations();
+
+ await loadGenerationStatus();
 }
-  function copyGeneration(){
+function copyGeneration(){
  if(!currentConfig)return alert("Gere uma configuração primeiro.");
  const text="POCO SENSI AI\n"+currentConfig.game+"\n"+currentConfig.names.map((n,i)=>n+": "+currentConfig.values[i]).join("\n")+"\nDPI: "+currentConfig.dpi+"\nBotão: "+currentConfig.button+"%";
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
@@ -792,7 +835,7 @@ async function saveGeneration(){
   fingers:currentConfig.fingers
  });
 
- if(error)return alert("Erro ao salvar: "+error.message);
+  if(error)return alert("Erro ao salvar: "+error.message);
 
  await loadHistoryFromSupabase();
 
@@ -842,7 +885,7 @@ renderHistory();
   recommendations.push("Estilo precisão: observe principalmente o controle das miras 2x e 4x. Evite aumentar várias sensibilidades ao mesmo tempo.");
  }
 
-    if(config.style==="RASTREIO"){
+ if(config.style==="RASTREIO"){
   recommendations.push("Estilo rastreio: teste o acompanhamento do alvo com Red Dot e 2x, mantendo movimentos suaves.");
  }
 
@@ -856,7 +899,7 @@ renderHistory();
   recommendations.push("As sensibilidades principais não estão próximas do limite máximo. Ajuste conforme o resultado dos seus testes.");
  }
 
- if(Number(config.fps)<60){
+  if(Number(config.fps)<60){
   recommendations.push("Seu FPS configurado está abaixo de 60. Priorize estabilidade e evite alterar várias configurações durante os testes.");
  }else{
   recommendations.push("Mantenha o FPS estável durante os testes. Uma taxa maior não significa automaticamente que a sensibilidade deve ser maior.");
@@ -891,6 +934,79 @@ content.appendChild(title);
  area.classList.remove("hidden");
  area.scrollIntoView({behavior:"smooth",block:"start"});
   }
+  function generateInitialRecommendations(){
+
+ if(!currentConfig){
+  return;
+ }
+
+ const config=currentConfig;
+ const values=config.values;
+ const content=$("initialRecommendationsContent");
+ const area=$("initialRecommendations");
+
+ let recommendations=[];
+
+ if(config.style==="CAPA"){
+  recommendations.push("Estilo capa: pratique movimentos curtos e controlados, observando principalmente Geral e Red Dot.");
+ }else if(config.style==="PRECISÃO"){
+  recommendations.push("Estilo precisão: priorize a estabilidade da mira e faça ajustes pequenos nas miras 2x e 4x.");
+ }else if(config.style==="RASTREIO"){
+  recommendations.push("Estilo rastreio: pratique acompanhar o movimento dos adversários sem fazer arrastos bruscos.");
+ }else{
+  recommendations.push("Estilo equilibrado: procure manter consistência entre a mira Geral, Red Dot e as miras de aproximação.");
+ }
+
+ if(values[0]>=190 || values[1]>=190){
+  recommendations.push("Geral ou Red Dot estão elevados. Se a mira ultrapassar a cabeça, experimente reduzir um pouco esses valores.");
+ }else if(values[0]<=150 || values[1]<=150){
+  recommendations.push("Suas sensibilidades principais estão mais baixas. Se a puxada estiver lenta, experimente pequenos aumentos.");
+ }else{
+  recommendations.push("Suas sensibilidades principais estão em uma faixa intermediária. Observe o comportamento da mira antes de fazer alterações.");
+ }
+
+ if(config.dpi>=600){
+  recommendations.push("Seu DPI está elevado. Evite aumentar também a sensibilidade sem testar primeiro o controle.");
+ }else if(config.dpi<=400){
+  recommendations.push("Seu DPI está mais baixo. Observe se os movimentos continuam confortáveis e precisos.");
+ }else{
+  recommendations.push("Seu DPI está em uma faixa intermediária. Mantenha-o estável durante os testes.");
+ }
+
+ if(Number(config.fps)<60 && config.fps!=="auto"){
+  recommendations.push("Seu FPS configurado está abaixo de 60. Priorize estabilidade durante as partidas.");
+ }else{
+  recommendations.push("Procure manter o FPS estável durante os testes de sensibilidade.");
+ }
+
+ if(config.button>=60){
+  recommendations.push("O botão de tiro está relativamente grande. Confira se ele não atrapalha a movimentação dos dedos.");
+ }else{
+  recommendations.push("Confira se o tamanho do botão de tiro permite arrastar com conforto.");
+ }
+
+ recommendations.push("Dica: altere apenas um parâmetro por vez e teste em algumas partidas antes de salvar outra configuração.");
+
+ content.innerHTML="";
+
+ const title=document.createElement("h4");
+ title.textContent="✦ ANÁLISE INICIAL DA CONFIGURAÇÃO";
+ content.appendChild(title);
+
+ recommendations.forEach((recommendation,index)=>{
+  const p=document.createElement("p");
+  p.className="sub";
+  p.textContent=(index+1)+". "+recommendation;
+  content.appendChild(p);
+ });
+
+ const note=document.createElement("p");
+ note.className="note";
+ note.textContent="Recomendações gratuitas geradas por regras automáticas. Não representam leitura dos dados internos do Free Fire nem IA conectada.";
+ content.appendChild(note);
+
+ area.classList.remove("hidden");
+  }
 function renderHistory(){
  const list=$("historyList");list.innerHTML="";
  if(!historyItems.length){list.textContent="Nenhuma configuração salva.";return}
@@ -907,7 +1023,7 @@ function renderHistory(){
   list.append(card);
  });
 }
-  async function rateItem(id,rating){
+async function rateItem(id,rating){
  const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return alert("Faça login para avaliar.");
  const {error}=await supabaseClient.from("sensitivities").update({rating}).eq("id",id).eq("user_id",user.id);
  if(error)return alert("Erro ao avaliar: "+error.message);
@@ -966,7 +1082,7 @@ async function savePlayerProfile(){
   return message("profileMessage","Não foi possível salvar o perfil. Verifique as políticas da tabela.");
  }
 
-  $("profileName").value="";
+ $("profileName").value="";
  $("profileDevice").value="";
 
  message("profileMessage","Perfil salvo com sucesso.");
@@ -1119,8 +1235,8 @@ async function showPurchaseInfo(plan) {
 }
 
 
-
-  async function analyze(){
+  
+async function analyze(){
 
  const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
 
@@ -1202,6 +1318,6 @@ function resetDragTest(){
   if(!session){$("application").classList.add("hidden");$("navigation").classList.add("hidden");$("login").classList.remove("hidden")}
  });
 })();
-</script>
+  </script>
 </body>
 </html>
