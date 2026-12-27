@@ -284,15 +284,50 @@ margin:12px 0;
  <header class="top"><div class="brand"><div class="logo">P</div><div><h2>POCO <span>SENSI AI</span></h2><small>ADVANCED AIM LAB</small></div></div><div class="status" id="planBadge">PLANO FREE</div></header>
 
  <section id="home" class="page active">
-  <div class="hero"><div class="eyebrow">✦ INTELLIGENT SENSITIVITY SYSTEM</div><h1>Sua mira.<br><span class="gold">Seu controle.</span><br>Seu melhor jogo.</h1><p>Crie uma configuração universal para suas armas, ajuste ao seu aparelho e acompanhe sua evolução.</p></div>
-  <div class="statgrid">
-   <div class="stat"><b id="homePlan">FREE</b><small>Seu plano atual</small></div>
-   <div class="stat"><b id="homeRemaining">—</b><small>Gerações restantes hoje</small></div>
+  <div class="hero">
+    <div class="eyebrow">✦ INTELLIGENT SENSITIVITY SYSTEM</div>
+    <h1>Sua mira.<br><span class="gold">Seu controle.</span><br>Seu melhor jogo.</h1>
+    <p>Crie uma configuração universal para suas armas, ajuste ao seu aparelho e acompanhe sua evolução.</p>
   </div>
+
+  <div class="statgrid">
+    <div class="stat">
+      <b id="homePlan">FREE</b>
+      <small>Seu plano atual</small>
+    </div>
+    <div class="stat">
+      <b id="homeRemaining">—</b>
+      <small>Gerações restantes hoje</small>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔓 Recursos do seu plano</h3>
+    <p class="sub">Confira o que está liberado na sua conta.</p>
+    <div id="planFeaturesList">
+      <p class="sub">Carregando recursos...</p>
+    </div>
+  </div>
+
   <h3 class="section">Central do jogador</h3>
-  <div class="card"><h3 style="margin:0 0 7px">🎯 Gerador de sensibilidade</h3><p class="sub">Configure aparelho, jogo e estilo de mira para receber uma base de sensibilidade.</p><button class="primary" onclick="showPage('generator')">ABRIR GERADOR</button></div>
-  <div class="card"><h3 style="margin:0 0 7px">🧪 Laboratório de mira</h3><p class="sub">Faça um teste de arrasto na tela e registre como sua mira se comportou dentro do jogo.</p><button class="secondary" onclick="showPage('lab')">ABRIR LABORATÓRIO</button></div>
-  <div class="card"><h3 style="margin:0 0 7px">🔐 Segurança da conta</h3><p class="sub">Use uma senha exclusiva, mantenha seu e-mail protegido e saia da conta em aparelhos compartilhados.</p><button class="secondary" onclick="logoutUser()">SAIR DA CONTA</button></div>
+
+  <div class="card">
+    <h3 style="margin:0 0 7px">🎯 Gerador de sensibilidade</h3>
+    <p class="sub">Configure aparelho, jogo e estilo de mira para receber uma base de sensibilidade.</p>
+    <button class="primary" onclick="showPage('generator')">ABRIR GERADOR</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 7px">🧪 Laboratório de mira</h3>
+    <p class="sub">Faça um teste de arrasto na tela e registre como sua mira se comportou dentro do jogo.</p>
+    <button class="secondary" onclick="showPage('lab')">ABRIR LABORATÓRIO</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 7px">🔐 Segurança da conta</h3>
+    <p class="sub">Use uma senha exclusiva, mantenha seu e-mail protegido e saia da conta em aparelhos compartilhados.</p>
+    <button class="secondary" onclick="logoutUser()">SAIR DA CONTA</button>
+  </div>
  </section>
 
  <section id="generator" class="page">
@@ -509,26 +544,118 @@ async function logoutUser(){
  showPage("home");await Promise.all([loadHistoryFromSupabase(),loadGenerationStatus(),loadPlayerProfiles(),loadMySubscription()]);
 }
 function showPage(id){
+
+ if(id==="lab" && !hasPlanFeature("advanced_lab")){
+  alert("O Laboratório de mira está disponível nos planos Premium Pro e Premium Ultra AI. Faça upgrade para desbloquear.");
+  return;
+ }
+
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+
  window.scrollTo({top:0,behavior:"smooth"});
+
  if(id==="generator")loadGenerationStatus();
  if(id==="history")loadHistoryFromSupabase();
  if(id==="profiles")loadPlayerProfiles();
 }
+
 async function loadGenerationStatus(){
- const area=$("generationStatus");if(area)area.textContent="Consultando limites da sua conta...";
+ const area=$("generationStatus");
+ const featureArea=$("planFeaturesList");
+
+ if(area)area.textContent="Consultando limites da sua conta...";
+ if(featureArea)featureArea.innerHTML="<p class='sub'>Carregando recursos...</p>";
+
  const {data,error}=await supabaseClient.rpc("get_my_plan_status");
- if(error){if(area)area.textContent="Não foi possível consultar os limites. Verifique a função get_my_plan_status no Supabase.";return}
+
+ if(error){
+  if(area)area.textContent="Não foi possível consultar os limites da sua conta.";
+  if(featureArea)featureArea.textContent="Não foi possível carregar os recursos.";
+  return;
+ }
+
  const s=Array.isArray(data)?data[0]:data;
- if(!s){if(area)area.textContent="Plano não identificado.";return}
- const plan=String(s.current_plan||"free").replaceAll("_"," ").toUpperCase();
- const limit=Number(s.daily_limit??3),used=Number(s.generations_used??0);
+
+ if(!s){
+  if(area)area.textContent="Plano não identificado.";
+  if(featureArea)featureArea.textContent="Plano não identificado.";
+  return;
+ }
+
+ const plan=String(s.current_plan||"free");
+ const planName=plan.replaceAll("_"," ").toUpperCase();
+ const limit=Number(s.daily_limit??3);
+ const used=Number(s.generations_used??0);
  const remaining=limit<0?"Ilimitado":Math.max(0,limit-used);
- $("planBadge").textContent="PLANO "+plan;$("homePlan").textContent=plan;$("homeRemaining").textContent=remaining;
- if(area)area.textContent="Plano: "+plan+" • Gerações hoje: "+(limit<0?used+" usadas":used+"/"+limit)+" • Restantes: "+remaining+" • Salvamentos: "+(s.saved_count??"—")+"/"+(Number(s.saved_limit)<0?"ilimitado":s.saved_limit??"—");
+
+ $("planBadge").textContent="PLANO "+planName;
+ $("homePlan").textContent=planName;
+ $("homeRemaining").textContent=remaining;
+
+ const {data:features,error:featuresError}=await supabaseClient
+  .from("plan_features")
+  .select("feature_key, enabled")
+  .eq("plan",plan);
+
+ window.planFeatures={};
+
+ if(!featuresError && features){
+  window.planFeatures=Object.fromEntries(
+   features.map(item=>[item.feature_key,item.enabled])
+  );
+ }
+
+ const featureNames={
+  basic_generator:"Gerador básico de sensibilidade",
+  basic_tools:"Ferramentas básicas",
+  initial_recommendations:"Recomendações iniciais",
+  advanced_recommendations:"Recomendações avançadas",
+  exclusive_crosshairs:"Miras exclusivas",
+  crosshair_studio:"Estúdio de mira",
+  advanced_lab:"Laboratório avançado",
+  weapon_analysis:"Análise de armas",
+  sensitivity_comparator:"Comparador de sensibilidade",
+  cloud_backup:"Backup na nuvem",
+  ai_sensi_evolution:"Evolução de sensibilidade por IA",
+  individualized_analysis:"Análise individualizada",
+  advanced_reports:"Relatórios avançados",
+  continuous_personalization:"Personalização contínua",
+  early_access:"Acesso antecipado"
+ };
+
+ if(featureArea){
+  if(featuresError){
+   featureArea.textContent="Não foi possível consultar os recursos.";
+  }else if(!features || features.length===0){
+   featureArea.textContent="Nenhum recurso cadastrado para este plano.";
+  }else{
+   featureArea.innerHTML=Object.entries(featureNames)
+    .map(([key,name])=>{
+     const enabled=hasPlanFeature(key);
+     return `<p style="margin:9px 0">
+      <span style="color:${enabled?"#42d392":"#ff647c"}">${enabled?"✓":"🔒"}</span>
+      ${name}
+      ${enabled?"":"<small style='opacity:.7'> • Plano superior</small>"}
+     </p>`;
+    }).join("");
+  }
+ }
+
+ if(area){
+  area.textContent="Plano: "+planName
+   +" • Gerações hoje: "+(limit<0?used+" usadas":used+"/"+limit)
+   +" • Restantes: "+remaining
+   +" • Salvamentos: "+(s.saved_count??"—")+"/"
+   +(Number(s.saved_limit)<0?"ilimitado":s.saved_limit??"—");
+ }
 }
-  
+
+function hasPlanFeature(featureKey){
+ return window.planFeatures?.[featureKey]===true;
+}
+
+
   async function loadMySubscription(){
  const plan=$("subscriptionPlan");
  const status=$("subscriptionStatus");
@@ -596,14 +723,49 @@ function copyGeneration(){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
  else alert("A cópia não está disponível neste navegador.");
 }
-  async function saveGeneration(){
+
+async function saveGeneration(){
  if(!currentConfig)return alert("Gere uma configuração primeiro.");
+
  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+
  if(userError||!user)return alert("Faça login para salvar.");
- const {error}=await supabaseClient.from("sensitivities").insert({user_id:user.id,game:currentConfig.game,device:currentConfig.device,style:currentConfig.style,values:currentConfig.values,dpi:currentConfig.dpi,button_size:currentConfig.button,rating:"",fingers:currentConfig.fingers});
+
+ // Consultar os limites do plano
+ const {data:status,error:statusError}=await supabaseClient.rpc("get_my_plan_status");
+
+ if(statusError)return alert("Não foi possível consultar os limites da sua conta.");
+
+ const s=Array.isArray(status)?status[0]:status;
+
+ if(!s)return alert("Não foi possível identificar seu plano.");
+
+ const savedLimit=Number(s.saved_limit??5);
+ const savedCount=Number(s.saved_count??0);
+
+ if(savedLimit>=0 && savedCount>=savedLimit){
+  return alert("Você atingiu o limite de configurações salvas do seu plano. Faça upgrade para liberar mais espaço.");
+ }
+
+ const {error}=await supabaseClient.from("sensitivities").insert({
+  user_id:user.id,
+  game:currentConfig.game,
+  device:currentConfig.device,
+  style:currentConfig.style,
+  values:currentConfig.values,
+  dpi:currentConfig.dpi,
+  button_size:currentConfig.button,
+  rating:"",
+  fingers:currentConfig.fingers
+ });
+
  if(error)return alert("Erro ao salvar: "+error.message);
- await loadHistoryFromSupabase();alert("Sensibilidade salva no seu histórico.");
+
+ await loadHistoryFromSupabase();
+
+ alert("Sensibilidade salva no seu histórico.");
 }
+
 async function loadHistoryFromSupabase(){
  const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
  const {data,error}=await supabaseClient.from("sensitivities").select("id,game,device,style,values,dpi,button_size,rating,fingers,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
@@ -640,14 +802,60 @@ async function deleteItem(id){
  if(error)return alert("Erro ao excluir: "+error.message);
  await loadHistoryFromSupabase();alert("Sensibilidade excluída.");
 }
-  async function savePlayerProfile(){
- const name=$("profileName").value.trim(),device=$("profileDevice").value.trim();
- if(!name||!device)return message("profileMessage","Preencha o nome do perfil e o aparelho.");
- const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return message("profileMessage","Faça login.");
- const {error}=await supabaseClient.from("player_profiles").insert({user_id:user.id,name,device});
- if(error)return message("profileMessage","Não foi possível salvar. Verifique se a tabela player_profiles existe e as políticas RLS estão ativas.");
- $("profileName").value="";$("profileDevice").value="";message("profileMessage","Perfil salvo.");await loadPlayerProfiles();
+  
+async function savePlayerProfile(){
+ const name=$("profileName").value.trim();
+ const device=$("profileDevice").value.trim();
+
+ if(!name||!device){
+  return message("profileMessage","Preencha o nome do perfil e o aparelho.");
+ }
+
+ const {data:{user}}=await supabaseClient.auth.getUser();
+
+ if(!user){
+  return message("profileMessage","Faça login.");
+ }
+
+ // Consultar o limite de perfis do plano atual
+ const {data:status,error:statusError}=await supabaseClient.rpc("get_my_plan_status");
+
+ if(statusError){
+  return message("profileMessage","Não foi possível consultar o limite do seu plano.");
+ }
+
+ const s=Array.isArray(status)?status[0]:status;
+
+ if(!s){
+  return message("profileMessage","Não foi possível identificar seu plano.");
+ }
+
+ const profileLimit=Number(s.profiles_limit??1);
+ const profileCount=Number(s.profiles_count??0);
+
+ if(profileLimit>=0 && profileCount>=profileLimit){
+  return message(
+   "profileMessage",
+   "Você atingiu o limite de perfis do seu plano. Faça upgrade para liberar mais perfis."
+  );
+ }
+
+ const {error}=await supabaseClient
+  .from("player_profiles")
+  .insert({user_id:user.id,name,device});
+
+ if(error){
+  return message("profileMessage","Não foi possível salvar o perfil. Verifique as políticas da tabela.");
+ }
+
+ $("profileName").value="";
+ $("profileDevice").value="";
+
+ message("profileMessage","Perfil salvo com sucesso.");
+
+ await loadPlayerProfiles();
 }
+
 async function loadPlayerProfiles(){
  const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
  const area=$("profileList");if(!area)return;
@@ -808,8 +1016,8 @@ async function showPurchaseInfo(plan) {
  const p=document.createElement("p");p.className="sub";p.textContent=recommendation;
  const note=document.createElement("p");note.className="note";note.textContent="Sugestão inicial baseada no seu feedback. A análise não lê a mira dentro do Free Fire e ainda não usa IA conectada.";
  box.append(h,p,note);
-  }
-  let dragStart=null;
+}
+let dragStart=null;
 function resetDragTest(){
  $("dragPoint").style.left="10%";$("dragPoint").style.top="78%";
  $("testResult").textContent="Toque no ponto colorido e arraste até o alvo.";
