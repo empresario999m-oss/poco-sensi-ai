@@ -1255,17 +1255,18 @@ async function loadPlayerProfiles(){
   c.append(h,t);
 
   c.addEventListener("click",()=>{
-   document.querySelectorAll("#profileList .card").forEach(card=>{
-    card.classList.remove("selected");
-   });
-
-   c.classList.add("selected");
-   localStorage.setItem("selectedPlayerProfile",p.id);
-   alert("Perfil selecionado: "+p.name);
-  });
-
-  area.append(c);
+ document.querySelectorAll("#profileList .card").forEach(card=>{
+  card.classList.remove("selected");
  });
+
+ c.classList.add("selected");
+ localStorage.setItem("selectedPlayerProfile",p.id);
+ $("device").value=p.device||"";
+ alert("Perfil selecionado: "+p.name);
+});
+
+area.append(c);
+});
 }
 
 async function showPurchaseInfo(plan) {
