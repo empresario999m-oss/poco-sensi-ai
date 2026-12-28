@@ -1175,7 +1175,6 @@ async function savePlayerProfile(){
   return message("profileMessage","Faça login.");
  }
 
- // Consultar o limite de perfis do plano atual
  const {data:status,error:statusError}=await supabaseClient.rpc("get_my_plan_status");
 
  if(statusError){
@@ -1192,18 +1191,28 @@ async function savePlayerProfile(){
  const profileCount=Number(s.profiles_count??0);
 
  if(profileLimit>=0 && profileCount>=profileLimit){
-  return message(
-   "profileMessage",
-   "Você atingiu o limite de perfis do seu plano. Faça upgrade para liberar mais perfis."
-  );
+  return message("profileMessage","Você atingiu o limite de perfis do seu plano. Faça upgrade para liberar mais perfis.");
  }
 
-  const {error}=await supabaseClient
+ const settings={
+  game:selected("game"),
+  brand:$("brand").value,
+  fps:$("fps").value,
+  style:selected("style"),
+  intensity:Number($("intensity").value),
+  control:Number($("control").value),
+  drag:Number($("drag").value),
+  dpi:Number($("dpi").value),
+  button:Number($("buttonSize").value),
+  fingers:$("fingers").value
+ };
+
+ const {error}=await supabaseClient
   .from("player_profiles")
-  .insert({user_id:user.id,name,device});
+  .insert({user_id:user.id,name,device,settings});
 
  if(error){
-  return message("profileMessage","Não foi possível salvar o perfil. Verifique as políticas da tabela.");
+  return message("profileMessage","Não foi possível salvar o perfil: "+error.message);
  }
 
  $("profileName").value="";
