@@ -411,17 +411,21 @@ margin:12px 0;
       <label>NOME DO PERFIL</label>
       <input id="profileName" type="text" placeholder="Ex.: Principal / Ranqueada">
     </div>
+
     <div class="field">
       <label>APARELHO</label>
       <input id="profileDevice" type="text" placeholder="Modelo do aparelho">
     </div>
-    <button class="primary" onclick="savePlayerProfile()">SALVAR PERFIL</button>
+
+    <button class="primary" onclick="savePlayerProfile()">SALVAR NOVO PERFIL</button>
+
+    <button class="secondary" onclick="updatePlayerProfile()">ATUALIZAR PERFIL SELECIONADO</button>
+
     <p id="profileMessage" class="note"></p>
   </div>
 
   <div id="profileList"></div>
 </section>
-
 <section id="premium" class="page">
   <h2 class="titleline">Planos Premium</h2>
   <p class="sub">Escolha seu plano. O pagamento é único, sem renovação automática. O acesso termina na data de validade.</p>
