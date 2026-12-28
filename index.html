@@ -1504,7 +1504,10 @@ async function showPurchaseInfo(plan) {
         });
 
       if (error) {
-        throw new Error("Não foi possível iniciar o pagamento.");
+  console.error("Erro no checkout:", error);
+  throw new Error(
+    error.message || "Erro ao iniciar o checkout."
+  );
       }
 
       if (!data || !data.success || !data.checkoutUrl) {
