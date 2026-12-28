@@ -1227,6 +1227,54 @@ async function savePlayerProfile(){
  await loadPlayerProfiles();
 }
 
+  async function updatePlayerProfile(){
+ const profileId=localStorage.getItem("selectedPlayerProfile");
+
+ if(!profileId){
+  return message("profileMessage","Selecione um perfil primeiro.");
+ }
+
+ const name=$("profileName").value.trim();
+ const device=$("profileDevice").value.trim();
+
+ if(!name||!device){
+  return message("profileMessage","Preencha o nome e o aparelho do perfil.");
+ }
+
+ const {data:{user}}=await supabaseClient.auth.getUser();
+
+ if(!user){
+  return message("profileMessage","Faça login.");
+ }
+
+ const settings={
+  game:selected("game"),
+  brand:$("brand").value,
+  fps:$("fps").value,
+  style:selected("style"),
+  intensity:Number($("intensity").value),
+  control:Number($("control").value),
+  drag:Number($("drag").value),
+  dpi:Number($("dpi").value),
+  button:Number($("buttonSize").value),
+  fingers:$("fingers").value
+ };
+
+ const {error}=await supabaseClient
+  .from("player_profiles")
+  .update({name,device,settings})
+  .eq("id",profileId)
+  .eq("user_id",user.id);
+
+ if(error){
+  return message("profileMessage","Erro ao atualizar perfil: "+error.message);
+ }
+
+ message("profileMessage","Perfil atualizado com sucesso!");
+
+ await loadPlayerProfiles();
+  }
+
 async function loadPlayerProfiles(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  if(!user)return;
