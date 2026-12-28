@@ -1215,13 +1215,57 @@ async function savePlayerProfile(){
 }
 
 async function loadPlayerProfiles(){
- const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
- const area=$("profileList");if(!area)return;
- const {data,error}=await supabaseClient.from("player_profiles").select("id,name,device,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
- if(error){area.textContent="Perfis indisponíveis. Confirme a tabela player_profiles e suas políticas RLS.";return}
- playerProfiles=data||[];area.innerHTML="";
- if(!playerProfiles.length){area.textContent="Nenhum perfil cadastrado.";return}
- playerProfiles.forEach(p=>{const c=document.createElement("div");c.className="card";const h=document.createElement("strong");h.textContent=p.name;const t=document.createElement("p");t.className="sub";t.textContent=p.device;c.append(h,t);area.append(c)});
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user)return;
+
+ const area=$("profileList");
+ if(!area)return;
+
+ const {data,error}=await supabaseClient
+  .from("player_profiles")
+  .select("id,name,device,created_at")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  area.textContent="Perfis indisponíveis. Confirme a tabela player_profiles e suas políticas RLS.";
+  return;
+ }
+
+ playerProfiles=data||[];
+ area.innerHTML="";
+
+ if(!playerProfiles.length){
+  area.textContent="Nenhum perfil cadastrado.";
+  return;
+ }
+
+ playerProfiles.forEach(p=>{
+  const c=document.createElement("div");
+  c.className="card";
+  c.style.cursor="pointer";
+
+  const h=document.createElement("strong");
+  h.textContent=p.name;
+
+  const t=document.createElement("p");
+  t.className="sub";
+  t.textContent=p.device;
+
+  c.append(h,t);
+
+  c.addEventListener("click",()=>{
+   document.querySelectorAll("#profileList .card").forEach(card=>{
+    card.classList.remove("selected");
+   });
+
+   c.classList.add("selected");
+   localStorage.setItem("selectedPlayerProfile",p.id);
+   alert("Perfil selecionado: "+p.name);
+  });
+
+  area.append(c);
+ });
 }
 
 async function showPurchaseInfo(plan) {
