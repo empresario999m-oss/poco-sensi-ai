@@ -1232,7 +1232,7 @@ async function loadPlayerProfiles(){
 
  const {data,error}=await supabaseClient
   .from("player_profiles")
-  .select("id,name,device,created_at")
+  .select("id,name,device,settings,created_at")
   .eq("user_id",user.id)
   .order("created_at",{ascending:false});
 
@@ -1264,18 +1264,48 @@ async function loadPlayerProfiles(){
   c.append(h,t);
 
   c.addEventListener("click",()=>{
- document.querySelectorAll("#profileList .card").forEach(card=>{
-  card.classList.remove("selected");
+   document.querySelectorAll("#profileList .card").forEach(card=>{
+    card.classList.remove("selected");
+   });
+
+   c.classList.add("selected");
+   localStorage.setItem("selectedPlayerProfile",p.id);
+
+   const s=p.settings||{};
+
+   $("device").value=p.device||"";
+
+   if(s.brand)$("brand").value=s.brand;
+   if(s.fps)$("fps").value=s.fps;
+   if(s.intensity!=null)$("intensity").value=s.intensity;
+   if(s.control!=null)$("control").value=s.control;
+   if(s.drag!=null)$("drag").value=s.drag;
+   if(s.dpi!=null)$("dpi").value=s.dpi;
+   if(s.button!=null)$("buttonSize").value=s.button;
+   if(s.fingers)$("fingers").value=s.fingers;
+
+   if(s.game){
+    document.querySelectorAll('[data-group="game"]').forEach(b=>{
+     b.classList.toggle("active",b.dataset.value===s.game);
+    });
+   }
+
+   if(s.style){
+    document.querySelectorAll('[data-group="style"]').forEach(b=>{
+     b.classList.toggle("active",b.dataset.value===s.style);
+    });
+   }
+
+   ["intensity","control","drag","dpi","buttonSize"].forEach(id=>{
+    const out=$(id+"Out");
+    if(out)out.textContent=$(id).value+(id==="buttonSize"?"%":"");
+   });
+
+   alert("Perfil carregado: "+p.name);
+  });
+
+  area.append(c);
  });
-
- c.classList.add("selected");
- localStorage.setItem("selectedPlayerProfile",p.id);
- $("device").value=p.device||"";
- alert("Perfil selecionado: "+p.name);
-});
-
-area.append(c);
-});
 }
 
 async function showPurchaseInfo(plan) {
