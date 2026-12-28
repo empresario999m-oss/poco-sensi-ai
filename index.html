@@ -1313,7 +1313,37 @@ async function loadPlayerProfiles(){
   t.className="sub";
   t.textContent=p.device;
 
-  c.append(h,t);
+  const del=document.createElement("button");
+  del.className="secondary";
+  del.textContent="EXCLUIR PERFIL";
+  del.style.marginTop="10px";
+
+  del.addEventListener("click",async(e)=>{
+   e.stopPropagation();
+
+   if(!confirm("Tem certeza que deseja excluir o perfil "+p.name+"?"))return;
+
+   const {error}=await supabaseClient
+    .from("player_profiles")
+    .delete()
+    .eq("id",p.id)
+    .eq("user_id",user.id);
+
+   if(error){
+    return message("profileMessage","Erro ao excluir perfil: "+error.message);
+   }
+
+   if(localStorage.getItem("selectedPlayerProfile")===p.id){
+    localStorage.removeItem("selectedPlayerProfile");
+    $("profileName").value="";
+    $("profileDevice").value="";
+   }
+
+   message("profileMessage","Perfil excluído. Sua vaga está liberada.");
+   await loadPlayerProfiles();
+  });
+
+  c.append(h,t,del);
 
   c.addEventListener("click",()=>{
    document.querySelectorAll("#profileList .card").forEach(card=>{
