@@ -516,9 +516,18 @@ document.querySelectorAll("[data-group]").forEach(btn=>btn.addEventListener("cli
  btn.classList.add("active");
 }));
 ["intensity","control","drag","dpi","buttonSize"].forEach(id=>{
- const el=$(id);if(!el)return;
- const out=$(id+"Out");const update=()=>{out.textContent=el.value+(id==="buttonSize"?"%":"")};
- el.addEventListener("input",update);update();
+ const el=$(id);
+ if(!el)return;
+
+ const out=$(id==="buttonSize"?"buttonOut":id+"Out");
+ if(!out)return;
+
+ const update=()=>{
+  out.textContent=el.value+(id==="buttonSize"?"%":"");
+ };
+
+ el.addEventListener("input",update);
+ update();
 });
 function setAuthMessage(text){message("authMessage",text)}
 async function loginUser(){
@@ -569,7 +578,7 @@ async function logoutUser(){
 
 async function showPage(id){
 
- if(id==="lab"){
+  if(id==="lab"){
   const {data:allowed,error}=await supabaseClient.rpc(
    "can_use_feature",
    {p_feature_key:"advanced_lab"}
@@ -640,7 +649,7 @@ async function loadGenerationStatus(){
   .select("feature_key, enabled")
   .eq("plan",plan);
 
-  window.planFeatures={};
+ window.planFeatures={};
 
  if(!featuresError && features){
   window.planFeatures=Object.fromEntries(
@@ -666,7 +675,7 @@ async function loadGenerationStatus(){
   early_access:"Acesso antecipado"
  };
 
- if(featureArea){
+  if(featureArea){
   if(featuresError){
    featureArea.textContent="Não foi possível consultar os recursos.";
   }else if(!features || features.length===0){
@@ -762,74 +771,7 @@ async function generate(){
  const values=base.map((v,i)=>clamp(v+adjustment*(i<2?1:i<4?.75:.45),i===5?40:50,200));
 
  currentConfig={
-   game,style,device,
-  fps:$("fps").value,
-  fingers:$("fingers").value,
-  dpi,button,values,names,
-  date:new Date().toLocaleString("pt-BR")
- };
-
- $("generatedTitle").textContent=style+" • "+device;
- $("generatedValues").innerHTML="";
-
- names.forEach((name,i)=>{
-  const row=document.createElement("div");
-  row.className="resultrow";
-  const a=document.createElement("span");
-  a.textContent=name;
-  const b=document.createElement("strong");
-  b.textContent=values[i];
-  row.append(a,b);
-  $("generatedValues").append(row);
- });
-
- $("generatedMeta").textContent=game+" • "+device+" • "+$("fps").value+" FPS • "+$("fingers").value+" dedos • DPI "+dpi+" • Botão "+button+"%. Sugestão algorítmica, não IA conectada.";
-
- $("generated").classList.remove("hidden");
- $("initialRecommendations").classList.add("hidden");
- $("advancedRecommendations").classList.add("hidden");
-
- generateInitialRecommendations();
-
- await loadGenerationStatus();
-}
-function copyGeneration(){
- if(!currentConfig)return alert("Gere uma configuração primeiro.");
- const text="POCO SENSI AI\n"+currentConfig.game+"\n"+currentConfig.names.map((n,i)=>n+": "+currentConfig.values[i]).join("\n")+"\nDPI: "+currentConfig.dpi+"\nBotão: "+currentConfig.button+"%";
- if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Configuração copiada!")).catch(()=>alert("Não foi possível copiar neste navegador."));
- else alert("A cópia não está disponível neste navegador.");
-}
-
-
-async function saveGeneration(){
- if(!currentConfig)return alert("Gere uma configuração primeiro.");
-
- const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-
- if(userError||!user)return alert("Faça login para salvar.");
-
- // Consultar os limites do plano
- const {data:status,error:statusError}=await supabaseClient.rpc("get_my_plan_status");
-
- if(statusError)return alert("Não foi possível consultar os limites da sua conta.");
-
- const s=Array.isArray(status)?status[0]:status;
-
- if(!s)return alert("Não foi possível identificar seu plano.");
-
- const savedLimit=Number(s.saved_limit??5);
- const savedCount=Number(s.saved_count??0);
-
- if(savedLimit>=0 && savedCount>=savedLimit){
-  return alert("Você atingiu o limite de configurações salvas do seu plano. Faça upgrade para liberar mais espaço.");
- }
-
- const {error}=await supabaseClient.from("sensitivities").insert({
-  user_id:user.id,
-  game:currentConfig.game,
-  device:currentConfig.device,
-  style:currentConfig.style,
-  fps:currentConfig.fps || "auto",
+     drag:currentConfig.drag,
   values:currentConfig.values,
   dpi:currentConfig.dpi,
   button_size:currentConfig.button,
@@ -850,7 +792,7 @@ async function loadHistoryFromSupabase(){
 
  const {data,error}=await supabaseClient
   .from("sensitivities")
-  .select("id,game,device,style,fps,values,dpi,button_size,rating,fingers,created_at")
+  .select("id,game,device,style,fps,intensity,control,drag,values,dpi,button_size,rating,fingers,created_at")
   .eq("user_id",user.id)
   .order("created_at",{ascending:false});
 
@@ -916,11 +858,15 @@ async function loadHistoryFromSupabase(){
  }else{
   recommendations.push("As sensibilidades principais não estão próximas do limite máximo. Ajuste conforme o resultado dos seus testes.");
  }
-
- if(Number(config.fps)<60){
-  recommendations.push("Seu FPS configurado está abaixo de 60. Priorize estabilidade e evite alterar várias configurações durante os testes.");
- }else{
-  recommendations.push("Mantenha o FPS estável durante os testes. Uma taxa maior não significa automaticamente que a sensibilidade deve ser maior.");
+  
+ if(config.fps==="auto" || !config.fps){
+ recommendations.push("FPS automático ou não informado. Verifique a estabilidade do aparelho durante as partidas.");
+}else if(Number(config.fps)<60){
+ recommendations.push("Seu FPS está abaixo de 60. Priorize estabilidade durante os testes.");
+}else if(Number(config.fps)>=120){
+ recommendations.push("Seu FPS configurado é de 120. Verifique se o aparelho mantém essa taxa de forma estável.");
+}else{
+ recommendations.push("Seu FPS está configurado em "+config.fps+". Mantenha a estabilidade durante os testes.");
  }
 
  if(config.button>=60){
@@ -928,6 +874,29 @@ async function loadHistoryFromSupabase(){
  }else{
   recommendations.push("Seu botão de tiro está em tamanho moderado. Mantenha-o se o toque estiver confortável e consistente.");
  }
+    if(Number(config.intensity)>=80){
+ recommendations.push("Intensidade do arrasto elevada. Faça movimentos curtos para evitar ultrapassar a cabeça.");
+}else if(Number(config.intensity)<=40){
+ recommendations.push("Intensidade do arrasto baixa. Se a mira estiver lenta, experimente aumentar gradualmente.");
+}else{
+ recommendations.push("Intensidade do arrasto intermediária. Avalie o conforto da puxada.");
+}
+
+if(Number(config.control)>=80){
+ recommendations.push("Controle da mira elevado. Priorize movimentos suaves para manter a precisão.");
+}else if(Number(config.control)<=40){
+ recommendations.push("Controle da mira baixo. Teste pequenos aumentos se estiver difícil estabilizar a mira.");
+}else{
+ recommendations.push("Controle da mira intermediário. Mantenha a consistência.");
+}
+
+if(Number(config.drag)>=80){
+ recommendations.push("Velocidade do arrasto elevada. Evite movimentos bruscos.");
+}else if(Number(config.drag)<=40){
+ recommendations.push("Velocidade do arrasto baixa. Teste aumentos pequenos se a resposta estiver lenta.");
+}else{
+ recommendations.push("Velocidade do arrasto intermediária. Avalie a resposta durante as partidas.");
+}
 
  recommendations.push("Dica de teste: altere apenas um parâmetro por vez e compare pelo menos algumas partidas antes de salvar uma nova configuração.");
 
@@ -952,85 +921,6 @@ content.appendChild(title);
  area.classList.remove("hidden");
  area.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  
-function generateInitialRecommendations(){
-
- if(!currentConfig){
-  return;
- }
-
- const config=currentConfig;
- const values=config.values || [];
- const dpi=Number(config.dpi)||469;
- const button=Number(config.button)||51;
- const content=$("initialRecommendationsContent");
- const area=$("initialRecommendations");
-
- let recommendations=[];
-
- if(config.style==="CAPA"){
-  recommendations.push("Estilo capa: pratique movimentos curtos e controlados, observando principalmente Geral e Red Dot.");
- }else if(config.style==="PRECISÃO"){
-  recommendations.push("Estilo precisão: priorize a estabilidade da mira e faça ajustes pequenos nas miras 2x e 4x.");
- }else if(config.style==="RASTREIO"){
-  recommendations.push("Estilo rastreio: pratique acompanhar o movimento dos adversários sem fazer arrastos bruscos.");
- }else{
-  recommendations.push("Estilo equilibrado: procure manter consistência entre a mira Geral, Red Dot e as miras de aproximação.");
- }
-
- if(values[0]>=190 || values[1]>=190){
-  recommendations.push("Geral ou Red Dot estão elevados. Se a mira ultrapassar a cabeça, experimente reduzir um pouco esses valores.");
- }else if(values[0]<=150 || values[1]<=150){
-  recommendations.push("Suas sensibilidades principais estão mais baixas. Se a puxada estiver lenta, experimente pequenos aumentos.");
- }else{
-  recommendations.push("Suas sensibilidades principais estão em uma faixa intermediária. Observe o comportamento da mira antes de fazer alterações.");
- }
-
- if(dpi>=600){
-  recommendations.push("Seu DPI está elevado. Evite aumentar também a sensibilidade sem testar primeiro o controle.");
- }else if(dpi<=400){
-  recommendations.push("Seu DPI está mais baixo. Observe se os movimentos continuam confortáveis e precisos.");
- }else{
-  recommendations.push("Seu DPI está em uma faixa intermediária. Mantenha-o estável durante os testes.");
- }
-
-  if(config.fps==="auto" || !config.fps){
-  recommendations.push("FPS original não registrado no histórico. Confira a estabilidade do FPS no aparelho durante os testes.");
- }else if(Number(config.fps)<60){
-  recommendations.push("Seu FPS configurado está abaixo de 60. Priorize estabilidade durante as partidas.");
- }else{
-  recommendations.push("Procure manter o FPS estável durante os testes de sensibilidade.");
- }
-
- if(button>=60){
-  recommendations.push("O botão de tiro está relativamente grande. Confira se ele não atrapalha a movimentação dos dedos.");
- }else{
-  recommendations.push("Confira se o tamanho do botão de tiro permite arrastar com conforto.");
- }
-
- recommendations.push("Dica: altere apenas um parâmetro por vez e teste em algumas partidas antes de salvar outra configuração.");
-
- content.innerHTML="";
-
- const title=document.createElement("h4");
- title.textContent="✦ ANÁLISE INICIAL DA CONFIGURAÇÃO";
- content.appendChild(title);
-
- recommendations.forEach((recommendation,index)=>{
-  const p=document.createElement("p");
-  p.className="sub";
-  p.textContent=(index+1)+". "+recommendation;
-  content.appendChild(p);
- });
-
- const note=document.createElement("p");
- note.className="note";
- note.textContent="Recomendações gratuitas geradas por regras automáticas. Não representam leitura dos dados internos do Free Fire nem IA conectada.";
- content.appendChild(note);
-
- area.classList.remove("hidden");
-}
-
 
 function renderHistory(){
  const list=$("historyList");
@@ -1049,8 +939,16 @@ function renderHistory(){
   title.textContent="Sensibilidade #"+String(item.id).slice(-5);
 
   const info=document.createElement("p");
-  info.textContent=item.game+" • "+item.device+" • "+item.date;
-
+info.textContent=
+ item.game+" • "+item.device+
+ " • "+(item.fps==="auto"?"FPS automático":item.fps+" FPS")+
+ " • Estilo: "+item.style+
+ " • DPI: "+item.dpi+
+ " • Botão: "+item.button_size+"%"+
+ " • Dedos: "+item.fingers+
+ " • "+item.date;
+ 
+   
   const values=document.createElement("p");
   values.textContent="Geral "+item.values[0]+" • Red Dot "+item.values[1]+" • 2x "+item.values[2];
 
@@ -1065,7 +963,7 @@ function renderHistory(){
    rating.append(b);
   });
 
-   card.append(title,info,values,rating);
+  card.append(title,info,values,rating);
 
   const openSavedConfig=()=>{
    currentConfig={
@@ -1075,14 +973,45 @@ function renderHistory(){
     fps:item.fps || "auto",
     dpi:Number(item.dpi)||469,
     button:Number(item.button_size)||51,
+    date:item.date,
     fingers:item.fingers,
+    intensity:Number(item.intensity)||70,
+    control:Number(item.control)||65,
+    drag:Number(item.drag)||60,
     values:item.values,
     names:["Geral","Red Dot","Mira 2x","Mira 4x","Mira AWM","Olhadinha"]
    };
 
    showPage("generator");
 
+   document.querySelectorAll('[data-group="game"],[data-group="style"]').forEach(btn=>{
+ const group=btn.dataset.group;
+ const value=group==="game"?currentConfig.game:currentConfig.style;
+ btn.classList.toggle("active",btn.dataset.value===value);
+});
+
+   $("fps").value=currentConfig.fps || "auto";
+   $("fingers").value=currentConfig.fingers || "3";
+   $("dpi").value=currentConfig.dpi;
+   $("buttonSize").value=currentConfig.button;
+   $("intensity").value=currentConfig.intensity;
+   $("control").value=currentConfig.control;
+   $("drag").value=currentConfig.drag;
+
+   $("intensityOut").textContent=currentConfig.intensity;
+   $("controlOut").textContent=currentConfig.control;
+   $("dragOut").textContent=currentConfig.drag;
+   $("dpiOut").textContent=currentConfig.dpi;
+   $("buttonOut").textContent=currentConfig.button+"%";
+
    $("generatedTitle").textContent=item.style+" • "+item.device;
+   $("generatedMeta").textContent=
+ item.game+" • "+
+ (item.fps==="auto"?"FPS automático":item.fps+" FPS")+
+ " • "+item.fingers+" dedos"+
+ " • DPI "+item.dpi+
+ " • Botão "+item.button_size+"%"+
+ " • "+item.date;
    $("generatedValues").innerHTML="";
 
    currentConfig.names.forEach((name,i)=>{
@@ -1103,7 +1032,7 @@ function renderHistory(){
    generateInitialRecommendations();
   };
 
-  const recommendations=document.createElement("button");
+   const recommendations=document.createElement("button");
   recommendations.className="secondary";
   recommendations.textContent="VER RECOMENDAÇÕES INICIAIS";
   recommendations.onclick=openSavedConfig;
@@ -1151,7 +1080,7 @@ async function savePlayerProfile(){
   return message("profileMessage","Preencha o nome do perfil e o aparelho.");
  }
 
-  const {data:{user}}=await supabaseClient.auth.getUser();
+ const {data:{user}}=await supabaseClient.auth.getUser();
 
  if(!user){
   return message("profileMessage","Faça login.");
@@ -1344,7 +1273,7 @@ async function showPurchaseInfo(plan) {
   
 async function analyze(){
 
- const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
+  const selectedFeedback=document.querySelector('input[name="feedback"]:checked');
 
  if(!selectedFeedback){
   return alert("Selecione o resultado do seu teste.");
